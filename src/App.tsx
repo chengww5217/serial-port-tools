@@ -1,0 +1,315 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { CommandList } from './components/CommandList';
+import { InputArea } from './components/InputArea';
+import { LogPanel, type LogEntry } from './components/LogPanel';
+import { SidePanel } from './components/SidePanel';
+import { TemplatePanel } from './components/TemplatePanel';
+import { TopBar } from './components/TopBar';
+import type { Command } from './data/commands';
+import { useSerial, type SerialConfig } from './hooks/useSerial';
+import styles from './App.module.css';
+
+const DEFAULT_CONFIG: SerialConfig = {
+  baudRate: 115200,
+  dataBits: 8,
+  stopBits: 1,
+  parity: 'none',
+  flowControl: 'none',
+};
+
+const CONFIG_KEY = 'spt.config';
+const HISTORY_KEY = 'spt.history';
+const OPTIONS_KEY = 'spt.options';
+const LAYOUT_KEY = 'spt.layout.v2';
+const MAX_LOG = 2000;
+const MAX_HISTORY = 50;
+
+type Layout = {
+  sideWidth: number;
+  sideCollapsed: boolean;
+};
+
+const DEFAULT_LAYOUT: Layout = {
+  sideWidth: 320,
+  sideCollapsed: false,
+};
+
+type Options = {
+  showTimestamp: boolean;
+  showHex: boolean;
+  autoScroll: boolean;
+  showHidden: boolean;
+  appendCR: boolean;
+  appendLF: boolean;
+  autoComplete: boolean;
+};
+
+const DEFAULT_OPTIONS: Options = {
+  showTimestamp: true,
+  showHex: false,
+  autoScroll: true,
+  showHidden: false,
+  appendCR: true,
+  appendLF: false,
+  autoComplete: true,
+};
+
+export default function App() {
+  const [config, setConfig] = useState<SerialConfig>(() => loadJSON(CONFIG_KEY, DEFAULT_CONFIG));
+  const [options, setOptions] = useState<Options>(() => loadJSON(OPTIONS_KEY, DEFAULT_OPTIONS));
+  const [layout, setLayout] = useState<Layout>(() => loadJSON(LAYOUT_KEY, DEFAULT_LAYOUT));
+  const [log, setLog] = useState<LogEntry[]>([]);
+  const [txCount, setTxCount] = useState(0);
+  const [rxCount, setRxCount] = useState(0);
+  const [inputValue, setInputValue] = useState('');
+  const [history, setHistory] = useState<string[]>(() => loadJSON(HISTORY_KEY, [] as string[]));
+  const [selected, setSelected] = useState<Command | null>(null);
+  const [toast, setToast] = useState<string>('');
+  const idRef = useRef(0);
+
+  const appendLog = useCallback((entry: Omit<LogEntry, 'id' | 'ts'>) => {
+    setLog((prev) => {
+      const next: LogEntry = { id: ++idRef.current, ts: Date.now(), ...entry };
+      const arr = [...prev, next];
+      if (arr.length > MAX_LOG) arr.splice(0, arr.length - MAX_LOG);
+      return arr;
+    });
+  }, []);
+
+  const onLine = useCallback(
+    (line: string, raw: Uint8Array) => {
+      appendLog({ dir: 'rx', text: line, raw });
+      setRxCount((n) => n + 1);
+    },
+    [appendLog],
+  );
+
+  const onSerialError = useCallback(
+    (err: Error) => {
+      appendLog({ dir: 'error', text: `串口错误: ${err.message}` });
+    },
+    [appendLog],
+  );
+
+  const { status, portInfo, isSupported, connect, disconnect, writeText } = useSerial(
+    onLine,
+    onSerialError,
+  );
+
+  useEffect(() => {
+    saveJSON(CONFIG_KEY, config);
+  }, [config]);
+  useEffect(() => {
+    saveJSON(OPTIONS_KEY, options);
+  }, [options]);
+  useEffect(() => {
+    saveJSON(HISTORY_KEY, history);
+  }, [history]);
+  useEffect(() => {
+    saveJSON(LAYOUT_KEY, layout);
+  }, [layout]);
+
+  const patchLayout = (p: Partial<Layout>) => setLayout((prev) => ({ ...prev, ...p }));
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(''), 2000);
+  };
+
+  const handleConnect = async () => {
+    try {
+      await connect(config);
+      appendLog({
+        dir: 'info',
+        text: `已连接: ${config.baudRate},${config.dataBits},${config.stopBits},${config.parity[0].toUpperCase()},${config.flowControl === 'none' ? 'N' : 'H'}`,
+      });
+    } catch (e) {
+      const err = e as Error;
+      if (err.name === 'NotFoundError') {
+        return;
+      }
+      appendLog({ dir: 'error', text: `连接失败: ${err.message}` });
+      showToast(err.message);
+    }
+  };
+
+  const handleDisconnect = async () => {
+    await disconnect();
+    appendLog({ dir: 'info', text: '已断开连接' });
+  };
+
+  const pushHistory = (cmd: string) => {
+    const trimmed = cmd.trim();
+    if (!trimmed) return;
+    setHistory((prev) => {
+      const filtered = prev.filter((x) => x !== trimmed);
+      filtered.push(trimmed);
+      if (filtered.length > MAX_HISTORY) filtered.splice(0, filtered.length - MAX_HISTORY);
+      return filtered;
+    });
+  };
+
+  const sendCommand = useCallback(
+    async (raw: string) => {
+      const text = raw.trim();
+      if (!text) return;
+      if (status !== 'connected') {
+        showToast('请先连接串口');
+        return;
+      }
+      let payload = text;
+      if (options.appendCR) payload += '\r';
+      if (options.appendLF) payload += '\n';
+      try {
+        await writeText(payload);
+        appendLog({ dir: 'tx', text, raw: new TextEncoder().encode(payload) });
+        setTxCount((n) => n + 1);
+        pushHistory(text);
+      } catch (e) {
+        const err = e as Error;
+        appendLog({ dir: 'error', text: `发送失败: ${err.message}` });
+      }
+    },
+    [appendLog, options.appendCR, options.appendLF, status, writeText],
+  );
+
+  const handleSendFromInput = () => {
+    const text = inputValue;
+    if (!text.trim()) return;
+    sendCommand(text);
+    setInputValue('');
+  };
+
+  const handleTemplateFill = (cmd: string) => {
+    setInputValue(cmd);
+    showToast('已填入输入框');
+  };
+
+  const handleTemplateSend = (cmd: string) => {
+    sendCommand(cmd);
+  };
+
+  const toggleLogOpt = (
+    key: 'showTimestamp' | 'showHex' | 'autoScroll' | 'showHidden',
+    val: boolean,
+  ) => {
+    setOptions((prev) => ({ ...prev, [key]: val }));
+  };
+
+  const toggleInputOpt = (key: 'appendCR' | 'appendLF' | 'autoComplete', val: boolean) => {
+    setOptions((prev) => ({ ...prev, [key]: val }));
+  };
+
+  const handleClearLog = () => {
+    setLog([]);
+    setTxCount(0);
+    setRxCount(0);
+  };
+
+  const handleSaveLog = () => {
+    const text = log
+      .map((e) => {
+        const ts = new Date(e.ts).toISOString();
+        const prefix = e.dir === 'tx' ? '↑' : e.dir === 'rx' ? '↓' : e.dir === 'error' ? '✕' : 'ℹ';
+        return `[${ts}] ${prefix} ${e.text}`;
+      })
+      .join('\n');
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `serial-log-${new Date().toISOString().replace(/[:.]/g, '-')}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className={styles.app}>
+      <TopBar
+        config={config}
+        setConfig={setConfig}
+        status={status}
+        portInfo={portInfo}
+        isSupported={isSupported}
+        onConnect={handleConnect}
+        onDisconnect={handleDisconnect}
+      />
+
+      {!isSupported && (
+        <div className={styles.warn}>
+          当前浏览器不支持 Web Serial API，请使用 Chrome / Edge / Opera 等 Chromium 内核浏览器
+        </div>
+      )}
+
+      <div className={styles.layout}>
+        <SidePanel
+          side="left"
+          title={selected ? '参数模板' : '指令目录'}
+          width={layout.sideWidth}
+          setWidth={(w) => patchLayout({ sideWidth: w })}
+          collapsed={layout.sideCollapsed}
+          setCollapsed={(v) => patchLayout({ sideCollapsed: v })}
+          minWidth={240}
+          maxWidth={520}
+        >
+          {selected ? (
+            <TemplatePanel
+              command={selected}
+              onFill={handleTemplateFill}
+              onSend={handleTemplateSend}
+              onBack={() => setSelected(null)}
+            />
+          ) : (
+            <CommandList selectedId={null} onSelect={setSelected} />
+          )}
+        </SidePanel>
+
+        <div className={styles.center}>
+          <LogPanel
+            entries={log}
+            showTimestamp={options.showTimestamp}
+            showHex={options.showHex}
+            autoScroll={options.autoScroll}
+            showHidden={options.showHidden}
+            txCount={txCount}
+            rxCount={rxCount}
+            onToggle={toggleLogOpt}
+            onClear={handleClearLog}
+            onSave={handleSaveLog}
+          />
+          <InputArea
+            value={inputValue}
+            onChange={setInputValue}
+            onSend={handleSendFromInput}
+            appendCR={options.appendCR}
+            appendLF={options.appendLF}
+            autoComplete={options.autoComplete}
+            onToggle={toggleInputOpt}
+            disabled={status !== 'connected'}
+            history={history}
+          />
+        </div>
+      </div>
+
+      {toast && <div className={styles.toast}>{toast}</div>}
+    </div>
+  );
+}
+
+function loadJSON<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveJSON(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* ignore */
+  }
+}

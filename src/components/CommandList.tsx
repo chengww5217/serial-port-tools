@@ -1,0 +1,100 @@
+import { useMemo, useState } from 'react';
+import { CATEGORIES, CODE_STATUS, COMMANDS, type Command } from '../data/commands';
+import styles from './CommandList.module.css';
+
+type Props = {
+  selectedId: string | null;
+  onSelect: (cmd: Command) => void;
+};
+
+export function CommandList({ selectedId, onSelect }: Props) {
+  const [query, setQuery] = useState('');
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+
+  const grouped = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const filtered = q
+      ? COMMANDS.filter(
+          (c) =>
+            c.name.toLowerCase().includes(q) ||
+            c.desc.toLowerCase().includes(q) ||
+            c.syntax.toLowerCase().includes(q),
+        )
+      : COMMANDS;
+    const map = new Map<string, Command[]>();
+    for (const cat of CATEGORIES) map.set(cat, []);
+    for (const c of filtered) {
+      const list = map.get(c.category);
+      if (list) list.push(c);
+    }
+    return map;
+  }, [query]);
+
+  const toggle = (cat: string) => {
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (next.has(cat)) next.delete(cat);
+      else next.add(cat);
+      return next;
+    });
+  };
+
+  return (
+    <aside className={styles.sidebar}>
+      <div className={styles.search}>
+        <span className={styles.searchIcon}>⌕</span>
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="搜索指令"
+        />
+      </div>
+
+      <div className={styles.list}>
+        {CATEGORIES.map((cat) => {
+          const items = grouped.get(cat) ?? [];
+          if (items.length === 0) return null;
+          const isCollapsed = collapsed.has(cat);
+          return (
+            <div key={cat} className={styles.group}>
+              <button className={styles.groupHeader} onClick={() => toggle(cat)}>
+                <span className={styles.chev}>{isCollapsed ? '▸' : '▾'}</span>
+                <span>{cat}</span>
+                <span className={styles.count}>{items.length}</span>
+              </button>
+              {!isCollapsed &&
+                items.map((cmd) => (
+                  <button
+                    key={cmd.id}
+                    className={`${styles.item} ${
+                      selectedId === cmd.id ? styles.itemActive : ''
+                    }`}
+                    onClick={() => onSelect(cmd)}
+                    title={cmd.desc}
+                  >
+                    <div className={styles.itemName}>{cmd.name}</div>
+                    <div className={styles.itemDesc}>{cmd.desc}</div>
+                  </button>
+                ))}
+            </div>
+          );
+        })}
+      </div>
+
+      <details className={styles.codeBox}>
+        <summary>code 状态码</summary>
+        <table className={styles.codeTable}>
+          <tbody>
+            {CODE_STATUS.map((row) => (
+              <tr key={row.code}>
+                <td>{row.code}</td>
+                <td>{row.desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+    </aside>
+  );
+}

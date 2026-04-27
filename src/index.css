@@ -1,0 +1,142 @@
+:root {
+  /* Surfaces */
+  --bg: #fafaf7;
+  --surface: #ffffff;
+  --surface-soft: #f5f5f1;
+  --surface-hover: #f0f0eb;
+
+  /* Borders */
+  --border: #e8e8e3;
+  --border-strong: #d8d8d2;
+
+  /* Text */
+  --text: #0a0a0a;
+  --text-muted: #6b6b6b;
+  --text-faint: #a3a39e;
+
+  /* Accent — deep ink blue */
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-weak: #eef2ff;
+  --accent-text: #ffffff;
+
+  /* Status */
+  --ok: #047857;
+  --ok-weak: #ecfdf5;
+  --warn: #b45309;
+  --warn-weak: #fef3c7;
+  --danger: #b91c1c;
+  --danger-weak: #fef2f2;
+
+  /* Terminal (dark panels: log + input) */
+  --term-bg: #0f1115;
+  --term-surface: #161922;
+  --term-border: #242834;
+  --term-border-strong: #323847;
+  --term-text: #e6e8ed;
+  --term-muted: #8a94a3;
+  --term-faint: #5a6372;
+  --term-tx: #6ee7b7;
+  --term-rx: #93c5fd;
+  --term-err: #fca5a5;
+  --term-info: #c7cbd3;
+  --term-accent: #60a5fa;
+
+  /* Radius */
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 10px;
+
+  /* Shadows — very subtle */
+  --shadow-sm: 0 1px 2px rgba(15, 17, 21, 0.04);
+  --shadow: 0 2px 8px rgba(15, 17, 21, 0.05), 0 1px 2px rgba(15, 17, 21, 0.03);
+  --shadow-lg: 0 12px 32px rgba(15, 17, 21, 0.08), 0 4px 8px rgba(15, 17, 21, 0.04);
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'SF Pro Text', system-ui,
+    'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'SF Mono', 'JetBrains Mono', 'Menlo', 'Consolas', monospace;
+
+  font: 13px/1.5 var(--font-sans);
+  color-scheme: light;
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'cv11', 'ss01', 'ss03';
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--accent-weak);
+  color: var(--accent);
+}
+
+/* Refined scrollbars */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(10, 10, 10, 0.12);
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(10, 10, 10, 0.24);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+/* Dark-surface scrollbars (log / input) */
+.darkScroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+.darkScroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
