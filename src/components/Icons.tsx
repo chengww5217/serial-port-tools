@@ -130,3 +130,25 @@ export function InboxIcon(p: IconProps) {
     </Icon>
   );
 }
+
+/** 左侧面板折叠按钮：panel 边框 + 分隔线 + 指向左的箭头 */
+export function PanelLeftCloseIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <rect x="2" y="3" width="12" height="10" rx="1.5" />
+      <path d="M6 3v10" />
+      <path d="M11 6l-2 2 2 2" />
+    </Icon>
+  );
+}
+
+/** 右侧面板折叠按钮：panel 边框 + 分隔线 + 指向右的箭头 */
+export function PanelRightCloseIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <rect x="2" y="3" width="12" height="10" rx="1.5" />
+      <path d="M10 3v10" />
+      <path d="M5 6l2 2-2 2" />
+    </Icon>
+  );
+}

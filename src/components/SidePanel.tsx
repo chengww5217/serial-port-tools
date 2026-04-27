@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Chevron } from './Chevron';
+import { PanelLeftCloseIcon, PanelRightCloseIcon } from './Icons';
 import styles from './SidePanel.module.css';
 
 type Props = {
@@ -80,7 +81,11 @@ export function SidePanel({
         onClick={() => setCollapsed(true)}
         title={`收起${title}`}
       >
-        <Chevron dir={side === 'left' ? 'left' : 'right'} size={12} />
+        {side === 'left' ? (
+          <PanelLeftCloseIcon size={14} />
+        ) : (
+          <PanelRightCloseIcon size={14} />
+        )}
       </button>
       {children}
       <div
