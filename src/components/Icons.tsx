@@ -1,0 +1,132 @@
+import type { ReactNode } from 'react';
+
+type IconProps = {
+  size?: number;
+  strokeWidth?: number;
+};
+
+function Icon({
+  size = 14,
+  strokeWidth = 1.5,
+  children,
+}: IconProps & { children: ReactNode }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      style={{ display: 'block' }}
+    >
+      {children}
+    </svg>
+  );
+}
+
+export function SunIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <circle cx="8" cy="8" r="2.6" />
+      <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.7 3.7l1.1 1.1M11.2 11.2l1.1 1.1M3.7 12.3l1.1-1.1M11.2 4.8l1.1-1.1" />
+    </Icon>
+  );
+}
+
+export function MoonIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <path d="M12.5 9.3A5.2 5.2 0 117 3.5a4 4 0 005.5 5.8z" />
+    </Icon>
+  );
+}
+
+export function AutoThemeIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <circle cx="8" cy="8" r="5.5" />
+      <path d="M8 2.5v11a5.5 5.5 0 000-11z" fill="currentColor" stroke="none" />
+    </Icon>
+  );
+}
+
+export function SearchIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <circle cx="7" cy="7" r="4" />
+      <path d="M10 10l3.5 3.5" />
+    </Icon>
+  );
+}
+
+export function ClockIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <circle cx="8" cy="8" r="5.5" />
+      <path d="M8 4.5V8l2.5 1.5" />
+    </Icon>
+  );
+}
+
+export function ArrowUpIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <path d="M8 13.5V2.5M3.5 7l4.5-4.5L12.5 7" />
+    </Icon>
+  );
+}
+
+export function ArrowDownIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <path d="M8 2.5v11M12.5 9L8 13.5 3.5 9" />
+    </Icon>
+  );
+}
+
+export function ArrowLeftIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <path d="M13.5 8H2.5M7 3.5L2.5 8 7 12.5" />
+    </Icon>
+  );
+}
+
+export function XIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <path d="M4 4l8 8M12 4l-8 8" />
+    </Icon>
+  );
+}
+
+export function InfoIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <circle cx="8" cy="8" r="5.5" />
+      <path d="M8 7.5v3" />
+      <circle cx="8" cy="5.3" r="0.6" fill="currentColor" stroke="none" />
+    </Icon>
+  );
+}
+
+export function ArrowRightLongIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <path d="M2.5 8h11M10 5l3.5 3-3.5 3" />
+    </Icon>
+  );
+}
+
+export function InboxIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <path d="M2.5 5.5L4 2.5h8l1.5 3v5a2 2 0 01-2 2H4.5a2 2 0 01-2-2v-5z" />
+      <path d="M2.5 8.5H5l.8 1.5h4.4l.8-1.5h2.5" />
+    </Icon>
+  );
+}

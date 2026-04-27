@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Command } from '../data/commands';
+import { ArrowLeftIcon } from './Icons';
 import styles from './TemplatePanel.module.css';
 
 type Props = {
@@ -55,7 +56,7 @@ export function TemplatePanel({ command, onFill, onSend, onBack }: Props) {
       <div className={styles.header}>
         {onBack && (
           <button className={styles.back} onClick={onBack} title="返回指令目录">
-            ←
+            <ArrowLeftIcon size={14} />
           </button>
         )}
         <span className={styles.title}>{command.name}</span>

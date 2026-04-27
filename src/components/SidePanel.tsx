@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { Chevron } from './Chevron';
 import styles from './SidePanel.module.css';
 
 type Props = {
@@ -61,7 +62,9 @@ export function SidePanel({
         onClick={() => setCollapsed(false)}
         title={`展开${title}`}
       >
-        <span className={styles.chev}>{side === 'left' ? '▸' : '◂'}</span>
+        <span className={styles.chev}>
+          <Chevron dir={side === 'left' ? 'right' : 'left'} size={12} />
+        </span>
         <span className={styles.railTitle}>{title}</span>
       </div>
     );
@@ -77,7 +80,7 @@ export function SidePanel({
         onClick={() => setCollapsed(true)}
         title={`收起${title}`}
       >
-        {side === 'left' ? '◂' : '▸'}
+        <Chevron dir={side === 'left' ? 'left' : 'right'} size={12} />
       </button>
       {children}
       <div

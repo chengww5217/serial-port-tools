@@ -121,7 +121,8 @@
 }
 
 .chevDown {
-  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
   color: var(--text-faint);
 }
 

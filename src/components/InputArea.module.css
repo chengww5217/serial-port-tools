@@ -50,6 +50,9 @@
   font-size: 14px;
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s, background 0.15s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .btnIcon:hover:not(:disabled) {

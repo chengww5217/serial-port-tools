@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { SerialConfig, SerialStatus } from '../hooks/useSerial';
+import { Chevron } from './Chevron';
 import { ThemeToggle, type Theme } from './ThemeToggle';
 import styles from './TopBar.module.css';
 
@@ -131,7 +132,9 @@ export function TopBar({
           title="展开配置"
         >
           <span>{configSummary}</span>
-          <span className={styles.chevDown}>▾</span>
+          <span className={styles.chevDown}>
+            <Chevron dir="down" size={11} />
+          </span>
         </button>
       )}
 

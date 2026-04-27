@@ -1,5 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { translateLine } from '../utils/translate';
+import {
+  ArrowDownIcon,
+  ArrowRightLongIcon,
+  ArrowUpIcon,
+  InboxIcon,
+  InfoIcon,
+  XIcon,
+} from './Icons';
 import styles from './LogPanel.module.css';
 
 export type LogDir = 'tx' | 'rx' | 'info' | 'error';
@@ -111,7 +119,9 @@ export function LogPanel({
       <div ref={scrollRef} className={styles.log}>
         {entries.length === 0 ? (
           <div className={styles.empty}>
-            <div className={styles.emptyIcon}>⎔</div>
+            <div className={styles.emptyIcon}>
+              <InboxIcon size={40} strokeWidth={1.25} />
+            </div>
             <div>暂无日志</div>
             <div className={styles.emptyHint}>点击左上角"连接串口"开始</div>
           </div>
@@ -121,13 +131,17 @@ export function LogPanel({
             return (
               <div key={e.id} className={`${styles.line} ${styles[e.dir]}`}>
                 {showTimestamp && <span className={styles.ts}>{formatTs(e.ts)}</span>}
-                <span className={styles.arrow}>{dirIcon(e.dir)}</span>
+                <span className={styles.arrow}>
+                  <DirIcon dir={e.dir} />
+                </span>
                 <span className={styles.text}>
                   {showHex ? formatHex(e.raw, e.text) : formatText(e.text, showHidden)}
                 </span>
                 {trans && (
                   <>
-                    <span className={styles.transSep}>⇒</span>
+                    <span className={styles.transSep}>
+                      <ArrowRightLongIcon size={12} />
+                    </span>
                     <span className={styles.trans}>{trans}</span>
                   </>
                 )}
@@ -140,11 +154,11 @@ export function LogPanel({
   );
 }
 
-function dirIcon(dir: LogDir) {
-  if (dir === 'tx') return '↑';
-  if (dir === 'rx') return '↓';
-  if (dir === 'error') return '✕';
-  return 'ℹ';
+function DirIcon({ dir }: { dir: LogDir }) {
+  if (dir === 'tx') return <ArrowUpIcon size={12} strokeWidth={2} />;
+  if (dir === 'rx') return <ArrowDownIcon size={12} strokeWidth={2} />;
+  if (dir === 'error') return <XIcon size={12} strokeWidth={2} />;
+  return <InfoIcon size={12} strokeWidth={1.75} />;
 }
 
 function formatTs(ts: number) {

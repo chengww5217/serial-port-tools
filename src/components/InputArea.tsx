@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { COMMANDS } from '../data/commands';
+import { ClockIcon } from './Icons';
 import styles from './InputArea.module.css';
 
 type Props = {
@@ -195,7 +196,7 @@ export function InputArea({
           disabled={history.length === 0}
           title="历史指令"
         >
-          ⏱
+          <ClockIcon size={15} />
         </button>
 
         <button

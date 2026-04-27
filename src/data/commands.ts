@@ -35,6 +35,18 @@ export const CATEGORIES = [
   '模组查询',
 ] as const;
 
+/** 每个分类的视觉色。图标见 components/CategoryIcon.tsx。 */
+export const CATEGORY_META: Record<(typeof CATEGORIES)[number], { color: string }> = {
+  基础设置: { color: '#6366f1' },
+  调试指令: { color: '#a855f7' },
+  通讯指令: { color: '#0ea5e9' },
+  通讯上行: { color: '#059669' },
+  通讯下行: { color: '#d97706' },
+  状态通知: { color: '#eab308' },
+  模组控制: { color: '#e11d48' },
+  模组查询: { color: '#14b8a6' },
+};
+
 export const COMMANDS: Command[] = [
   // ===== 基础设置 =====
   {

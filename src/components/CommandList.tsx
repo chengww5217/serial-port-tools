@@ -1,5 +1,14 @@
 import { useMemo, useState } from 'react';
-import { CATEGORIES, CODE_STATUS, COMMANDS, type Command } from '../data/commands';
+import {
+  CATEGORIES,
+  CATEGORY_META,
+  CODE_STATUS,
+  COMMANDS,
+  type Command,
+} from '../data/commands';
+import { CategoryIcon } from './CategoryIcon';
+import { Chevron } from './Chevron';
+import { SearchIcon } from './Icons';
 import styles from './CommandList.module.css';
 
 type Props = {
@@ -43,7 +52,9 @@ export function CommandList({ selectedId, onSelect }: Props) {
   return (
     <aside className={styles.sidebar}>
       <div className={styles.search}>
-        <span className={styles.searchIcon}>⌕</span>
+        <span className={styles.searchIcon}>
+          <SearchIcon size={14} />
+        </span>
         <input
           type="text"
           value={query}
@@ -57,12 +68,22 @@ export function CommandList({ selectedId, onSelect }: Props) {
           const items = grouped.get(cat) ?? [];
           if (items.length === 0) return null;
           const isCollapsed = collapsed.has(cat);
+          const meta = CATEGORY_META[cat];
           return (
             <div key={cat} className={styles.group}>
-              <button className={styles.groupHeader} onClick={() => toggle(cat)}>
-                <span className={styles.chev}>{isCollapsed ? '▸' : '▾'}</span>
-                <span>{cat}</span>
+              <button
+                className={styles.groupHeader}
+                onClick={() => toggle(cat)}
+                style={{ ['--cat-color' as string]: meta.color }}
+              >
+                <span className={styles.icon}>
+                  <CategoryIcon category={cat} />
+                </span>
+                <span className={styles.groupName}>{cat}</span>
                 <span className={styles.count}>{items.length}</span>
+                <span className={styles.chev}>
+                  <Chevron dir={isCollapsed ? 'right' : 'down'} size={12} />
+                </span>
               </button>
               {!isCollapsed &&
                 items.map((cmd) => (
