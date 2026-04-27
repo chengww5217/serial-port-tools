@@ -18,17 +18,10 @@
 }
 
 .logo {
-  width: 26px;
-  height: 26px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--text);
-  color: #fff;
-  border-radius: var(--radius);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.5px;
+  flex-shrink: 0;
 }
 
 .title {
@@ -40,12 +33,21 @@
 }
 
 .subtitle {
+  display: inline-block;
   font-size: 12px;
   color: var(--text-faint);
   line-height: 1.2;
   margin-top: 2px;
   letter-spacing: 0.3px;
   text-transform: uppercase;
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.subtitle:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .config {

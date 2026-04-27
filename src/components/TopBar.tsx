@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { SerialConfig, SerialStatus } from '../hooks/useSerial';
 import { Chevron } from './Chevron';
+import { Logo } from './Logo';
 import { ThemeToggle, type Theme } from './ThemeToggle';
 import styles from './TopBar.module.css';
 
@@ -44,10 +45,18 @@ export function TopBar({
   return (
     <header className={styles.topbar}>
       <div className={styles.brand}>
-        <span className={styles.logo}>SP</span>
+        <Logo size={30} />
         <div>
-          <div className={styles.title}>串口指令工具</div>
-          <div className={styles.subtitle}>MIoT INC · Web Serial</div>
+          <div className={styles.title}>MIoT 串口指令工具</div>
+          <a
+            className={styles.subtitle}
+            href="https://iot.mi.com/v2/new/doc/embedded-dev/module-dev/function-dev/serial-communication"
+            target="_blank"
+            rel="noreferrer"
+            title="查看 MIoT 串口通讯官方文档"
+          >
+            在线 Web Serial · 指令文档
+          </a>
         </div>
       </div>
 
