@@ -56,42 +56,42 @@ export function SidePanel({
     document.body.style.cursor = 'col-resize';
   };
 
-  if (collapsed) {
-    return (
+  // 同时挂载折叠态（rail）与展开态（panel），通过 display 切换，
+  // 这样 children 不会 unmount，内部状态（query / 分组展开 / 滚动位置）得以保留。
+  return (
+    <>
       <div
         className={`${styles.rail} ${side === 'left' ? styles.railLeft : styles.railRight}`}
         onClick={() => setCollapsed(false)}
         title={`展开${title}`}
+        style={{ display: collapsed ? 'flex' : 'none' }}
       >
         <span className={styles.chev}>
           <Chevron dir={side === 'left' ? 'right' : 'left'} size={12} />
         </span>
         <span className={styles.railTitle}>{title}</span>
       </div>
-    );
-  }
-
-  return (
-    <div
-      className={`${styles.panel} ${side === 'left' ? styles.panelLeft : styles.panelRight}`}
-      style={{ width }}
-    >
-      <button
-        className={`${styles.collapseBtn} ${side === 'left' ? styles.collapseBtnLeft : styles.collapseBtnRight}`}
-        onClick={() => setCollapsed(true)}
-        title={`收起${title}`}
-      >
-        {side === 'left' ? (
-          <PanelLeftCloseIcon size={14} />
-        ) : (
-          <PanelRightCloseIcon size={14} />
-        )}
-      </button>
-      {children}
       <div
-        className={`${styles.resizer} ${side === 'left' ? styles.resizerRight : styles.resizerLeft}`}
-        onMouseDown={onResizerDown}
-      />
-    </div>
+        className={`${styles.panel} ${side === 'left' ? styles.panelLeft : styles.panelRight}`}
+        style={{ width, display: collapsed ? 'none' : 'flex' }}
+      >
+        <button
+          className={`${styles.collapseBtn} ${side === 'left' ? styles.collapseBtnLeft : styles.collapseBtnRight}`}
+          onClick={() => setCollapsed(true)}
+          title={`收起${title}`}
+        >
+          {side === 'left' ? (
+            <PanelLeftCloseIcon size={14} />
+          ) : (
+            <PanelRightCloseIcon size={14} />
+          )}
+        </button>
+        {children}
+        <div
+          className={`${styles.resizer} ${side === 'left' ? styles.resizerRight : styles.resizerLeft}`}
+          onMouseDown={onResizerDown}
+        />
+      </div>
+    </>
   );
 }

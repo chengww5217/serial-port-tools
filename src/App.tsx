@@ -267,15 +267,19 @@ export default function App() {
           minWidth={240}
           maxWidth={520}
         >
-          {selected ? (
+          <div
+            className={styles.listLayer}
+            style={{ display: selected ? 'none' : 'flex' }}
+          >
+            <CommandList selectedId={null} onSelect={setSelected} />
+          </div>
+          {selected && (
             <TemplatePanel
               command={selected}
               onFill={handleTemplateFill}
               onSend={handleTemplateSend}
               onBack={() => setSelected(null)}
             />
-          ) : (
-            <CommandList selectedId={null} onSelect={setSelected} />
           )}
         </SidePanel>
 

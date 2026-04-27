@@ -33,6 +33,13 @@
   background: var(--term-bg);
 }
 
+.listLayer {
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 .toast {
   position: fixed;
   bottom: 120px;
