@@ -49,12 +49,17 @@ export function InputArea({
   }, []);
 
   const suggestions = useMemo(() => {
-    if (!autoComplete) return [];
-    const hasSpace = /\s/.test(value);
-    if (hasSpace || !value) return [];
+    if (!autoComplete || !value) return [];
     const q = value.toLowerCase();
     const pool = COMMANDS.filter((c) => !c.disabled);
     const starts = pool.filter((c) => c.name.toLowerCase().startsWith(q));
+    // Only allow "contains" fuzziness for a single-word query;
+    // once the user types a space, we only keep strict prefix matches so that
+    // multi-word names like `time posix` can be narrowed down and single-word
+    // commands stop appearing as suggestions while the user types arguments.
+    if (/\s/.test(value)) {
+      return starts.slice(0, MAX_SUGGESTIONS);
+    }
     const contains = pool.filter(
       (c) => !c.name.toLowerCase().startsWith(q) && c.name.toLowerCase().includes(q),
     );

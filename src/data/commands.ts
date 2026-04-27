@@ -20,6 +20,8 @@ export type Command = {
   notes?: string[];
   /** 只读展示，不可发送（用于下行指令等仅作参考的条目） */
   disabled?: boolean;
+  /** 在左侧指令目录里隐藏（用于自动补全细化项，如 `time posix`） */
+  hiddenInCatalog?: boolean;
 };
 
 export const CATEGORIES = [
@@ -330,11 +332,32 @@ export const COMMANDS: Command[] = [
     id: 'echo',
     name: 'echo',
     category: '模组控制',
-    desc: '控制模组串口回显开关',
+    desc: '控制模组串口回显开关，必须指定 on 或 off',
     syntax: 'echo <on|off>',
-    params: [{ name: 'state', enum: ['on', 'off'] }],
+    params: [{ name: 'state', enum: ['on', 'off'], desc: 'on 打开回显；off 关闭回显' }],
     returns: 'ok',
-    notes: ['串口调试时建议打开回显'],
+    examples: ['↑ echo on', '↓ ok', '↑ echo off', '↓ ok'],
+    notes: ['串口调试时建议打开回显', '不带参数调用非法，会被拒绝'],
+  },
+  {
+    id: 'echo_on',
+    name: 'echo on',
+    category: '模组控制',
+    hiddenInCatalog: true,
+    desc: '打开模组串口回显',
+    syntax: 'echo on',
+    returns: 'ok',
+    examples: ['↑ echo on', '↓ ok'],
+  },
+  {
+    id: 'echo_off',
+    name: 'echo off',
+    category: '模组控制',
+    hiddenInCatalog: true,
+    desc: '关闭模组串口回显',
+    syntax: 'echo off',
+    returns: 'ok',
+    examples: ['↑ echo off', '↓ ok'],
   },
   {
     id: 'reboot',
@@ -404,6 +427,15 @@ export const COMMANDS: Command[] = [
       '↑ time posix',
       '↓ 1434446397',
     ],
+  },
+  {
+    id: 'time_posix',
+    name: 'time posix',
+    category: '模组查询',
+    hiddenInCatalog: true,
+    desc: '查询模组 UTC 时间戳（POSIX）',
+    syntax: 'time posix',
+    examples: ['↑ time posix', '↓ 1434446397'],
   },
   {
     id: 'mac',

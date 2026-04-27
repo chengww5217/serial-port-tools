@@ -19,10 +19,14 @@ export function translateLine(text: string, dir: LogDir): string | null {
     return translateDown(rest[0] ?? '', rest.slice(1));
   }
 
-  // Single-token RX replies (network state responses to `net` / MIIO_net_change)
+  // Single-token RX replies
   if (dir === 'rx' && rest.length === 0) {
+    // Network state (响应 `net` / MIIO_net_change)
     const state = NET_STATE[head];
     if (state) return state;
+    // POSIX 时间戳（响应 `time posix`）
+    const ts = asTimestamp(head);
+    if (ts) return ts;
   }
 
   // Command-level translation (mostly TX, sometimes RX for single-token replies)
@@ -126,6 +130,26 @@ function translateUp(cmd: string, args: string[]): string | null {
     default:
       return null;
   }
+}
+
+/**
+ * 把字符串当 POSIX 时间戳解析（秒或毫秒），返回本地时间字符串。
+ * 格式限定 10 或 13 位数字且落在 2001-01-01 ~ 2100-01-01，排除其它 10 位数字误判。
+ */
+function asTimestamp(s: string): string | null {
+  if (!/^\d{10}$|^\d{13}$/.test(s)) return null;
+  const n = Number(s);
+  const ms = s.length === 10 ? n * 1000 : n;
+  if (ms < 978307200000 || ms > 4102444800000) return null;
+  return formatDate(new Date(ms));
+}
+
+function formatDate(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return (
+    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ` +
+    `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+  );
 }
 
 /**

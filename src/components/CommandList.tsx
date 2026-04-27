@@ -13,14 +13,15 @@ export function CommandList({ selectedId, onSelect }: Props) {
 
   const grouped = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const visible = COMMANDS.filter((c) => !c.hiddenInCatalog);
     const filtered = q
-      ? COMMANDS.filter(
+      ? visible.filter(
           (c) =>
             c.name.toLowerCase().includes(q) ||
             c.desc.toLowerCase().includes(q) ||
             c.syntax.toLowerCase().includes(q),
         )
-      : COMMANDS;
+      : visible;
     const map = new Map<string, Command[]>();
     for (const cat of CATEGORIES) map.set(cat, []);
     for (const c of filtered) {
