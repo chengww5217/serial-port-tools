@@ -228,6 +228,12 @@ button {
   color: var(--accent);
 }
 
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* Refined scrollbars */
 ::-webkit-scrollbar {
   width: 10px;

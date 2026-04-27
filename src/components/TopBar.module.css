@@ -145,97 +145,104 @@
   background: var(--surface-soft);
 }
 
-.btnPrimary,
-.btnDanger {
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+/* 统一的连接控件：未连接 = 明显 CTA；连接中 = 忙碌；已连接 = 状态 + 内联断开 */
+.connect {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 6px 14px;
   font-size: 13px;
   font-weight: 500;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+  font-family: inherit;
   letter-spacing: 0.1px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s, color 0.15s;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
 }
 
-.btnPrimary {
-  background: var(--accent);
-  color: var(--accent-text);
-}
-
-.btnPrimary:hover:not(:disabled) {
-  background: var(--accent-hover);
-  box-shadow: 0 0 0 3px var(--accent-weak);
-}
-
-.btnDanger {
-  background: var(--surface);
-  color: var(--danger);
-  border-color: var(--border);
-}
-
-.btnDanger:hover:not(:disabled) {
-  background: var(--danger-weak);
-  border-color: var(--danger);
-}
-
-.btnPrimary:disabled,
-.btnDanger:disabled {
-  opacity: 0.5;
+.connect:disabled {
   cursor: not-allowed;
 }
 
-.status {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  padding: 4px 10px;
-  border-radius: 999px;
+.connectLabel {
+  white-space: nowrap;
+}
+
+/* 未连接：满屏蓝色 CTA，开发者一眼知道点这里就连接 */
+.connectOff {
+  background: var(--accent);
+  color: var(--accent-text);
+  padding: 6px 16px;
+  box-shadow: 0 1px 2px rgba(29, 78, 216, 0.2);
+}
+
+.connectOff:hover:not(:disabled) {
+  background: var(--accent-hover);
+  box-shadow: 0 0 0 3px var(--accent-weak), 0 1px 2px rgba(29, 78, 216, 0.25);
+}
+
+.connectOff:disabled {
   background: var(--surface-soft);
-  border: 1px solid var(--border);
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
+  color: var(--text-faint);
+  border-color: var(--border);
+  box-shadow: none;
 }
 
-.dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--text-faint);
-}
-
-.statusOn .dot {
-  background: var(--ok);
-  box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.15);
-}
-
-.statusOn {
-  color: var(--ok);
-  background: var(--ok-weak);
-  border-color: rgba(4, 120, 87, 0.2);
-}
-
-.statusBusy .dot {
-  background: var(--warn);
-  animation: pulse 1.1s ease-in-out infinite;
-}
-
-.statusBusy {
-  color: var(--warn);
+/* 连接中：黄底 + 旋转 loader */
+.connectBusy {
   background: var(--warn-weak);
-  border-color: rgba(180, 83, 9, 0.2);
+  color: var(--warn);
+  border-color: rgba(180, 83, 9, 0.25);
 }
 
-.statusOff {
-  color: var(--text-muted);
+/* 已连接：绿色状态 chip，末尾有 × 明示点击断开 */
+.connectOn {
+  background: var(--ok-weak);
+  color: var(--ok);
+  border-color: rgba(4, 120, 87, 0.25);
+  padding: 5px 6px 5px 12px;
 }
 
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.45;
-  }
+.connectOn:hover {
+  background: var(--danger-weak);
+  color: var(--danger);
+  border-color: rgba(185, 28, 28, 0.3);
+}
+
+.connectOn:hover .pulseDot {
+  background: var(--danger);
+  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.18);
+}
+
+.connectOn:hover .disconnectIcon {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+}
+
+.pulseDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.18);
+  flex-shrink: 0;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.disconnectIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(4, 120, 87, 0.12);
+  border: 1px solid transparent;
+  color: var(--ok);
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
 }

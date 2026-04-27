@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { SerialConfig, SerialStatus } from '../hooks/useSerial';
 import { Chevron } from './Chevron';
+import { LoaderIcon, PlugIcon, XIcon } from './Icons';
 import { Logo } from './Logo';
 import { ThemeToggle, type Theme } from './ThemeToggle';
 import styles from './TopBar.module.css';
@@ -32,14 +33,6 @@ export function TopBar({
   const [expanded, setExpanded] = useState(!connected);
   const showConfig = expanded || !connected;
 
-  const statusClass =
-    status === 'connected'
-      ? styles.statusOn
-      : status === 'connecting'
-        ? styles.statusBusy
-        : styles.statusOff;
-  const statusText =
-    status === 'connected' ? `已连接 ${portInfo}` : status === 'connecting' ? '连接中...' : '未连接';
   const configSummary = `${config.baudRate} · ${config.dataBits}${config.parity[0].toUpperCase()}${config.stopBits} · ${config.flowControl === 'none' ? 'N' : 'H'}`;
 
   return (
@@ -150,19 +143,34 @@ export function TopBar({
       <div className={styles.actions}>
         <ThemeToggle theme={theme} onChange={onThemeChange} />
 
-        <button
-          className={connected ? styles.btnDanger : styles.btnPrimary}
-          onClick={connected ? onDisconnect : onConnect}
-          disabled={!isSupported || status === 'connecting'}
-          title={isSupported ? '' : '当前浏览器不支持 Web Serial API'}
-        >
-          {connected ? '断开' : '连接串口'}
-        </button>
-
-        <span className={`${styles.status} ${statusClass}`}>
-          <span className={styles.dot} />
-          {statusText}
-        </span>
+        {status === 'connected' ? (
+          <button
+            className={`${styles.connect} ${styles.connectOn}`}
+            onClick={onDisconnect}
+            title="点击断开连接"
+          >
+            <span className={styles.pulseDot} />
+            <span className={styles.connectLabel}>{portInfo || '已连接'}</span>
+            <span className={styles.disconnectIcon}>
+              <XIcon size={12} strokeWidth={2} />
+            </span>
+          </button>
+        ) : status === 'connecting' ? (
+          <button className={`${styles.connect} ${styles.connectBusy}`} disabled>
+            <LoaderIcon size={14} />
+            <span className={styles.connectLabel}>连接中…</span>
+          </button>
+        ) : (
+          <button
+            className={`${styles.connect} ${styles.connectOff}`}
+            onClick={onConnect}
+            disabled={!isSupported}
+            title={isSupported ? '点击选择串口并连接' : '当前浏览器不支持 Web Serial API'}
+          >
+            <PlugIcon size={14} />
+            <span className={styles.connectLabel}>连接串口</span>
+          </button>
+        )}
       </div>
     </header>
   );

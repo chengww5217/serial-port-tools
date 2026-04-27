@@ -152,3 +152,35 @@ export function PanelRightCloseIcon(p: IconProps) {
     </Icon>
   );
 }
+
+/** 插头图标：两支 prong + 方形主体，用于「连接串口」按钮 */
+export function PlugIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <path d="M5.5 1.5v2.5M10.5 1.5v2.5" />
+      <path d="M3.5 4h9v2.5a3 3 0 01-3 3h-3a3 3 0 01-3-3z" />
+      <path d="M8 9.5v3.5" />
+    </Icon>
+  );
+}
+
+/** 旋转加载圈，用于连接中状态 */
+export function LoaderIcon({ size = 14, strokeWidth = 1.75 }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      style={{ display: 'block', animation: 'spin 0.9s linear infinite' }}
+    >
+      <path d="M8 2a6 6 0 016 6" opacity="1" />
+      <path d="M2 8a6 6 0 006 6" opacity="0.25" />
+    </svg>
+  );
+}
