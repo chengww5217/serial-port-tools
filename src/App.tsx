@@ -42,6 +42,7 @@ type Options = {
   autoScroll: boolean;
   showHidden: boolean;
   translate: boolean;
+  collapsePoll: boolean;
   appendCR: boolean;
   appendLF: boolean;
   autoComplete: boolean;
@@ -53,6 +54,7 @@ const DEFAULT_OPTIONS: Options = {
   autoScroll: true,
   showHidden: false,
   translate: false,
+  collapsePoll: true,
   appendCR: true,
   appendLF: false,
   autoComplete: true,
@@ -203,7 +205,13 @@ export default function App() {
   };
 
   const toggleLogOpt = (
-    key: 'showTimestamp' | 'showHex' | 'autoScroll' | 'showHidden' | 'translate',
+    key:
+      | 'showTimestamp'
+      | 'showHex'
+      | 'autoScroll'
+      | 'showHidden'
+      | 'translate'
+      | 'collapsePoll',
     val: boolean,
   ) => {
     setOptions((prev) => ({ ...prev, [key]: val }));
@@ -291,6 +299,7 @@ export default function App() {
             autoScroll={options.autoScroll}
             showHidden={options.showHidden}
             translate={options.translate}
+            collapsePoll={options.collapsePoll}
             txCount={txCount}
             rxCount={rxCount}
             onToggle={toggleLogOpt}

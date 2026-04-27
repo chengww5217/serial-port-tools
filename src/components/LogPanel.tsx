@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { translateLine } from '../utils/translate';
+import { Chevron } from './Chevron';
 import {
   ArrowDownIcon,
   ArrowRightLongIcon,
@@ -27,15 +28,32 @@ type Props = {
   autoScroll: boolean;
   showHidden: boolean;
   translate: boolean;
+  collapsePoll: boolean;
   txCount: number;
   rxCount: number;
   onToggle: (
-    key: 'showTimestamp' | 'showHex' | 'autoScroll' | 'showHidden' | 'translate',
+    key:
+      | 'showTimestamp'
+      | 'showHex'
+      | 'autoScroll'
+      | 'showHidden'
+      | 'translate'
+      | 'collapsePoll',
     val: boolean,
   ) => void;
   onClear: () => void;
   onSave: () => void;
 };
+
+function isPollEntry(e: LogEntry): boolean {
+  if (e.dir === 'tx' && e.text.trim() === 'get_down') return true;
+  if (e.dir === 'rx' && e.text.trim() === 'down none') return true;
+  return false;
+}
+
+type RenderBlock =
+  | { kind: 'entry'; entry: LogEntry }
+  | { kind: 'poll'; firstId: number; entries: LogEntry[]; lastTs: number };
 
 export function LogPanel({
   entries,
@@ -44,6 +62,7 @@ export function LogPanel({
   autoScroll,
   showHidden,
   translate,
+  collapsePoll,
   txCount,
   rxCount,
   onToggle,
@@ -51,12 +70,71 @@ export function LogPanel({
   onSave,
 }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [expandedPolls, setExpandedPolls] = useState<Set<number>>(new Set());
 
   useEffect(() => {
     if (autoScroll && scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [entries, autoScroll]);
+  }, [entries, autoScroll, expandedPolls]);
+
+  // 日志被清空或取消折叠时，重置展开记录，避免 id 重用时状态错位
+  useEffect(() => {
+    if (entries.length === 0 || !collapsePoll) setExpandedPolls(new Set());
+  }, [entries.length, collapsePoll]);
+
+  const togglePoll = (firstId: number) => {
+    setExpandedPolls((prev) => {
+      const next = new Set(prev);
+      if (next.has(firstId)) next.delete(firstId);
+      else next.add(firstId);
+      return next;
+    });
+  };
+
+  const renderEntry = (e: LogEntry) => {
+    const trans = translate && !showHex ? translateLine(e.text, e.dir) : null;
+    return (
+      <div key={e.id} className={`${styles.line} ${styles[e.dir]}`}>
+        {showTimestamp && <span className={styles.ts}>{formatTs(e.ts)}</span>}
+        <span className={styles.arrow}>
+          <DirIcon dir={e.dir} />
+        </span>
+        <span className={styles.text}>
+          {showHex ? formatHex(e.raw, e.text) : formatText(e.text, showHidden)}
+        </span>
+        {trans && (
+          <>
+            <span className={styles.transSep}>
+              <ArrowRightLongIcon size={12} />
+            </span>
+            <span className={styles.trans}>{trans}</span>
+          </>
+        )}
+      </div>
+    );
+  };
+
+  const blocks = useMemo<RenderBlock[]>(() => {
+    if (!collapsePoll) {
+      return entries.map((e) => ({ kind: 'entry' as const, entry: e }));
+    }
+    const out: RenderBlock[] = [];
+    for (const e of entries) {
+      if (isPollEntry(e)) {
+        const last = out[out.length - 1];
+        if (last && last.kind === 'poll') {
+          last.entries.push(e);
+          last.lastTs = e.ts;
+        } else {
+          out.push({ kind: 'poll', firstId: e.id, entries: [e], lastTs: e.ts });
+        }
+      } else {
+        out.push({ kind: 'entry', entry: e });
+      }
+    }
+    return out;
+  }, [entries, collapsePoll]);
 
   return (
     <div className={styles.wrap}>
@@ -93,6 +171,17 @@ export function LogPanel({
           />
           翻译
         </label>
+        <label
+          className={styles.chk}
+          title="将连续的 get_down 与 down none 折叠成一行，显示次数"
+        >
+          <input
+            type="checkbox"
+            checked={collapsePoll}
+            onChange={(e) => onToggle('collapsePoll', e.target.checked)}
+          />
+          折叠轮询
+        </label>
         <label className={styles.chk}>
           <input
             type="checkbox"
@@ -126,27 +215,35 @@ export function LogPanel({
             <div className={styles.emptyHint}>点击左上角"连接串口"开始</div>
           </div>
         ) : (
-          entries.map((e) => {
-            const trans = translate && !showHex ? translateLine(e.text, e.dir) : null;
-            return (
-              <div key={e.id} className={`${styles.line} ${styles[e.dir]}`}>
-                {showTimestamp && <span className={styles.ts}>{formatTs(e.ts)}</span>}
-                <span className={styles.arrow}>
-                  <DirIcon dir={e.dir} />
-                </span>
-                <span className={styles.text}>
-                  {showHex ? formatHex(e.raw, e.text) : formatText(e.text, showHidden)}
-                </span>
-                {trans && (
-                  <>
-                    <span className={styles.transSep}>
-                      <ArrowRightLongIcon size={12} />
+          blocks.map((b) => {
+            if (b.kind === 'poll') {
+              const isOpen = expandedPolls.has(b.firstId);
+              return (
+                <Fragment key={`poll-${b.firstId}`}>
+                  <button
+                    type="button"
+                    className={`${styles.pollLine} ${isOpen ? styles.pollLineOpen : ''}`}
+                    onClick={() => togglePoll(b.firstId)}
+                    title={isOpen ? '点击收起' : '点击展开原始日志'}
+                  >
+                    {showTimestamp && <span className={styles.ts}>{formatTs(b.lastTs)}</span>}
+                    <span className={styles.pollChev}>
+                      <Chevron dir={isOpen ? 'down' : 'right'} size={10} />
                     </span>
-                    <span className={styles.trans}>{trans}</span>
-                  </>
-                )}
-              </div>
-            );
+                    <span className={styles.pollText}>
+                      轮询 <code>get_down</code> / <code>down none</code>
+                    </span>
+                    <span className={styles.pollBadge}>× {b.entries.length}</span>
+                  </button>
+                  {isOpen && (
+                    <div className={styles.pollSub}>
+                      {b.entries.map((e) => renderEntry(e))}
+                    </div>
+                  )}
+                </Fragment>
+              );
+            }
+            return renderEntry(b.entry);
           })
         )}
       </div>
