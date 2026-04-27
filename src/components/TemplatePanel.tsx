@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Command } from '../data/commands';
 import { COMMANDS } from '../data/commands';
-import { ArrowLeftIcon, CheckIcon } from './Icons';
+import { ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon, CheckIcon } from './Icons';
 import styles from './TemplatePanel.module.css';
 
 type Props = {
@@ -10,6 +10,16 @@ type Props = {
   onSend: (cmd: string) => void;
   onBack?: () => void;
 };
+
+function parseExampleLine(line: string): {
+  dir: 'tx' | 'rx' | 'info';
+  content: string;
+} {
+  const t = line.trim();
+  if (t.startsWith('↑')) return { dir: 'tx', content: t.slice(1).trim() };
+  if (t.startsWith('↓')) return { dir: 'rx', content: t.slice(1).trim() };
+  return { dir: 'info', content: t };
+}
 
 export function TemplatePanel({ command, onFill, onSend, onBack }: Props) {
   const [values, setValues] = useState<string[]>([]);
@@ -208,7 +218,26 @@ export function TemplatePanel({ command, onFill, onSend, onBack }: Props) {
         {activeCommand.examples && activeCommand.examples.length > 0 && (
           <div className={styles.section}>
             <div className={styles.sectionTitle}>示例</div>
-            <pre className={styles.examples}>{activeCommand.examples.join('\n')}</pre>
+            <div className={styles.examples}>
+              {activeCommand.examples.map((raw, i) => {
+                const { dir, content } = parseExampleLine(raw);
+                const cls =
+                  dir === 'tx'
+                    ? styles.exTx
+                    : dir === 'rx'
+                      ? styles.exRx
+                      : styles.exInfo;
+                return (
+                  <div key={i} className={`${styles.exampleLine} ${cls}`}>
+                    <span className={styles.exampleArrow} aria-hidden="true">
+                      {dir === 'tx' && <ArrowUpIcon size={12} strokeWidth={2} />}
+                      {dir === 'rx' && <ArrowDownIcon size={12} strokeWidth={2} />}
+                    </span>
+                    <span className={styles.exampleText}>{content}</span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
 

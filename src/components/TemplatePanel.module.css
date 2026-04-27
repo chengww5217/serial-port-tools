@@ -195,17 +195,58 @@
 }
 
 .examples {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   margin: 0;
   font-family: var(--font-mono);
   font-size: 12.5px;
-  color: var(--text);
-  background: var(--surface-soft);
-  padding: 10px 12px;
-  border: 1px solid var(--border);
+  background: var(--term-surface);
+  padding: 8px 12px;
+  border: 1px solid var(--term-border);
   border-left: 2px solid var(--accent);
   border-radius: var(--radius-sm);
+  line-height: 1.65;
+}
+
+.exampleLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  word-break: break-all;
+}
+
+.exampleArrow {
+  flex: 0 0 auto;
+  width: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.exampleText {
+  min-width: 0;
   white-space: pre-wrap;
-  line-height: 1.7;
+}
+
+.exTx .exampleArrow {
+  color: var(--log-tx-arrow);
+}
+.exTx .exampleText {
+  color: var(--log-tx-text);
+}
+.exRx .exampleArrow {
+  color: var(--log-rx-arrow);
+}
+.exRx .exampleText {
+  color: var(--log-rx-text);
+}
+.exInfo .exampleArrow {
+  color: var(--log-info-arrow);
+}
+.exInfo .exampleText {
+  color: var(--log-info-text);
 }
 
 .notes {
