@@ -121,8 +121,19 @@ export default function App() {
     const apply = (pref: Theme) => {
       const resolved: 'light' | 'dark' =
         pref === 'auto' ? (mq.matches ? 'dark' : 'light') : pref;
-      root.setAttribute('data-theme', resolved);
-      root.setAttribute('data-theme-pref', pref);
+      const prev = root.getAttribute('data-theme');
+      const setAttrs = () => {
+        root.setAttribute('data-theme', resolved);
+        root.setAttribute('data-theme-pref', pref);
+      };
+      const doc = document as Document & {
+        startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+      };
+      if (prev !== resolved && typeof doc.startViewTransition === 'function') {
+        doc.startViewTransition(setAttrs);
+      } else {
+        setAttrs();
+      }
     };
     apply(theme);
     try {
