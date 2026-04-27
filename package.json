@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "bundle": "node scripts/bundle-html.mjs",
+    "bundle:only": "node scripts/bundle-html.mjs --no-build",
     "lint": "eslint .",
     "preview": "vite preview"
   },
