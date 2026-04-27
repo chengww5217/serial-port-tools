@@ -179,8 +179,8 @@ export function InputArea({
             disabled
               ? '请先连接串口...'
               : autoComplete
-                ? '输入指令，Tab 补全 · Enter 发送 · ↑/↓ 翻历史'
-                : '输入指令，Enter 发送 · ↑/↓ 翻历史'
+                ? '输入指令 · Tab 补全 · Enter 发送（空则发 get_down）'
+                : '输入指令 · Enter 发送（空则发 get_down）'
           }
           disabled={disabled}
           spellCheck={false}

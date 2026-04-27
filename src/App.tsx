@@ -187,8 +187,8 @@ export default function App() {
   );
 
   const handleSendFromInput = () => {
-    const text = inputValue;
-    if (!text.trim()) return;
+    // 输入为空时默认发送 get_down，方便开发者连按回车轮询下行指令
+    const text = inputValue.trim() || 'get_down';
     sendCommand(text);
     setInputValue('');
   };
