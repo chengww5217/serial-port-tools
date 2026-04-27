@@ -39,6 +39,7 @@ export function useSerial(onLine: OnLineHandler, onError?: OnErrorHandler) {
     const decoder = new TextDecoder('utf-8', { fatal: false });
     let textBuffer = '';
     let byteBuffer: number[] = [];
+    let lost = false;
     try {
       while (keepReadingRef.current) {
         const { value, done } = await reader.read();
@@ -70,6 +71,7 @@ export function useSerial(onLine: OnLineHandler, onError?: OnErrorHandler) {
     } catch (e) {
       if (keepReadingRef.current) {
         onErrorRef.current?.(e as Error);
+        lost = true;
       }
     } finally {
       try {
@@ -78,6 +80,18 @@ export function useSerial(onLine: OnLineHandler, onError?: OnErrorHandler) {
         /* ignore */
       }
       readerRef.current = null;
+    }
+    // 设备被拔出 / 断开等硬件错误：读取循环无法恢复，主动收尾以同步 UI 状态
+    if (lost) {
+      keepReadingRef.current = false;
+      try {
+        await portRef.current?.close();
+      } catch {
+        /* ignore */
+      }
+      portRef.current = null;
+      setStatus('disconnected');
+      setPortInfo('');
     }
   }, []);
 
