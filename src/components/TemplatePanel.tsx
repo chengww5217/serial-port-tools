@@ -212,11 +212,11 @@ export function TemplatePanel({ command, onFill, onSend, onBack }: Props) {
           </div>
         )}
 
-        {activeCommand.notes && activeCommand.notes.length > 0 && (
+        {command.notes && command.notes.length > 0 && (
           <div className={styles.section}>
             <div className={styles.sectionTitle}>说明</div>
             <ul className={styles.notes}>
-              {activeCommand.notes.map((n, i) => (
+              {command.notes.map((n, i) => (
                 <li key={i}>{n}</li>
               ))}
             </ul>
