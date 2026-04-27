@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { SerialConfig, SerialStatus } from '../hooks/useSerial';
+import { ThemeToggle, type Theme } from './ThemeToggle';
 import styles from './TopBar.module.css';
 
 type Props = {
@@ -10,6 +11,8 @@ type Props = {
   isSupported: boolean;
   onConnect: () => void;
   onDisconnect: () => void;
+  theme: Theme;
+  onThemeChange: (t: Theme) => void;
 };
 
 export function TopBar({
@@ -20,6 +23,8 @@ export function TopBar({
   isSupported,
   onConnect,
   onDisconnect,
+  theme,
+  onThemeChange,
 }: Props) {
   const connected = status === 'connected';
   const [expanded, setExpanded] = useState(!connected);
@@ -131,6 +136,8 @@ export function TopBar({
       )}
 
       <div className={styles.actions}>
+        <ThemeToggle theme={theme} onChange={onThemeChange} />
+
         <button
           className={connected ? styles.btnDanger : styles.btnPrimary}
           onClick={connected ? onDisconnect : onConnect}

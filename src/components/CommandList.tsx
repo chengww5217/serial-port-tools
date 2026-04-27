@@ -69,11 +69,14 @@ export function CommandList({ selectedId, onSelect }: Props) {
                     key={cmd.id}
                     className={`${styles.item} ${
                       selectedId === cmd.id ? styles.itemActive : ''
-                    }`}
+                    } ${cmd.disabled ? styles.itemDisabled : ''}`}
                     onClick={() => onSelect(cmd)}
-                    title={cmd.desc}
+                    title={cmd.disabled ? `${cmd.desc}（只读，不可发送）` : cmd.desc}
                   >
-                    <div className={styles.itemName}>{cmd.name}</div>
+                    <div className={styles.itemName}>
+                      {cmd.name}
+                      {cmd.disabled && <span className={styles.lock}>只读</span>}
+                    </div>
                     <div className={styles.itemDesc}>{cmd.desc}</div>
                   </button>
                 ))}

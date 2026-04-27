@@ -4,6 +4,7 @@ import { InputArea } from './components/InputArea';
 import { LogPanel, type LogEntry } from './components/LogPanel';
 import { SidePanel } from './components/SidePanel';
 import { TemplatePanel } from './components/TemplatePanel';
+import type { Theme } from './components/ThemeToggle';
 import { TopBar } from './components/TopBar';
 import type { Command } from './data/commands';
 import { useSerial, type SerialConfig } from './hooks/useSerial';
@@ -21,6 +22,7 @@ const CONFIG_KEY = 'spt.config';
 const HISTORY_KEY = 'spt.history';
 const OPTIONS_KEY = 'spt.options';
 const LAYOUT_KEY = 'spt.layout.v2';
+const THEME_KEY = 'spt.theme';
 const MAX_LOG = 2000;
 const MAX_HISTORY = 50;
 
@@ -39,6 +41,7 @@ type Options = {
   showHex: boolean;
   autoScroll: boolean;
   showHidden: boolean;
+  translate: boolean;
   appendCR: boolean;
   appendLF: boolean;
   autoComplete: boolean;
@@ -49,6 +52,7 @@ const DEFAULT_OPTIONS: Options = {
   showHex: false,
   autoScroll: true,
   showHidden: false,
+  translate: false,
   appendCR: true,
   appendLF: false,
   autoComplete: true,
@@ -58,6 +62,7 @@ export default function App() {
   const [config, setConfig] = useState<SerialConfig>(() => loadJSON(CONFIG_KEY, DEFAULT_CONFIG));
   const [options, setOptions] = useState<Options>(() => loadJSON(OPTIONS_KEY, DEFAULT_OPTIONS));
   const [layout, setLayout] = useState<Layout>(() => loadJSON(LAYOUT_KEY, DEFAULT_LAYOUT));
+  const [theme, setTheme] = useState<Theme>(() => loadTheme());
   const [log, setLog] = useState<LogEntry[]>([]);
   const [txCount, setTxCount] = useState(0);
   const [rxCount, setRxCount] = useState(0);
@@ -108,6 +113,14 @@ export default function App() {
   useEffect(() => {
     saveJSON(LAYOUT_KEY, layout);
   }, [layout]);
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      /* ignore */
+    }
+  }, [theme]);
 
   const patchLayout = (p: Partial<Layout>) => setLayout((prev) => ({ ...prev, ...p }));
 
@@ -190,7 +203,7 @@ export default function App() {
   };
 
   const toggleLogOpt = (
-    key: 'showTimestamp' | 'showHex' | 'autoScroll' | 'showHidden',
+    key: 'showTimestamp' | 'showHex' | 'autoScroll' | 'showHidden' | 'translate',
     val: boolean,
   ) => {
     setOptions((prev) => ({ ...prev, [key]: val }));
@@ -233,6 +246,8 @@ export default function App() {
         isSupported={isSupported}
         onConnect={handleConnect}
         onDisconnect={handleDisconnect}
+        theme={theme}
+        onThemeChange={setTheme}
       />
 
       {!isSupported && (
@@ -271,6 +286,7 @@ export default function App() {
             showHex={options.showHex}
             autoScroll={options.autoScroll}
             showHidden={options.showHidden}
+            translate={options.translate}
             txCount={txCount}
             rxCount={rxCount}
             onToggle={toggleLogOpt}
@@ -312,4 +328,14 @@ function saveJSON(key: string, value: unknown) {
   } catch {
     /* ignore */
   }
+}
+
+function loadTheme(): Theme {
+  try {
+    const raw = localStorage.getItem(THEME_KEY);
+    if (raw === 'light' || raw === 'dark' || raw === 'auto') return raw;
+  } catch {
+    /* ignore */
+  }
+  return 'auto';
 }

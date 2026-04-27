@@ -1,0 +1,43 @@
+.group {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  gap: 0;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-faint);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+
+.btn:hover {
+  color: var(--text-muted);
+}
+
+.btnActive {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+.btnActive:hover {
+  color: var(--text);
+}
+
+.icon {
+  font-size: 14px;
+  line-height: 1;
+}

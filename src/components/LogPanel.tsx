@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { translateLine } from '../utils/translate';
 import styles from './LogPanel.module.css';
 
 export type LogDir = 'tx' | 'rx' | 'info' | 'error';
@@ -17,9 +18,13 @@ type Props = {
   showHex: boolean;
   autoScroll: boolean;
   showHidden: boolean;
+  translate: boolean;
   txCount: number;
   rxCount: number;
-  onToggle: (key: 'showTimestamp' | 'showHex' | 'autoScroll' | 'showHidden', val: boolean) => void;
+  onToggle: (
+    key: 'showTimestamp' | 'showHex' | 'autoScroll' | 'showHidden' | 'translate',
+    val: boolean,
+  ) => void;
   onClear: () => void;
   onSave: () => void;
 };
@@ -30,6 +35,7 @@ export function LogPanel({
   showHex,
   autoScroll,
   showHidden,
+  translate,
   txCount,
   rxCount,
   onToggle,
@@ -71,6 +77,14 @@ export function LogPanel({
           />
           显示控制字符
         </label>
+        <label className={styles.chk} title="在每行末尾以自然语言解读指令">
+          <input
+            type="checkbox"
+            checked={translate}
+            onChange={(e) => onToggle('translate', e.target.checked)}
+          />
+          翻译
+        </label>
         <label className={styles.chk}>
           <input
             type="checkbox"
@@ -102,15 +116,24 @@ export function LogPanel({
             <div className={styles.emptyHint}>点击左上角"连接串口"开始</div>
           </div>
         ) : (
-          entries.map((e) => (
-            <div key={e.id} className={`${styles.line} ${styles[e.dir]}`}>
-              {showTimestamp && <span className={styles.ts}>{formatTs(e.ts)}</span>}
-              <span className={styles.arrow}>{dirIcon(e.dir)}</span>
-              <span className={styles.text}>
-                {showHex ? formatHex(e.raw, e.text) : formatText(e.text, showHidden)}
-              </span>
-            </div>
-          ))
+          entries.map((e) => {
+            const trans = translate && !showHex ? translateLine(e.text, e.dir) : null;
+            return (
+              <div key={e.id} className={`${styles.line} ${styles[e.dir]}`}>
+                {showTimestamp && <span className={styles.ts}>{formatTs(e.ts)}</span>}
+                <span className={styles.arrow}>{dirIcon(e.dir)}</span>
+                <span className={styles.text}>
+                  {showHex ? formatHex(e.raw, e.text) : formatText(e.text, showHidden)}
+                </span>
+                {trans && (
+                  <>
+                    <span className={styles.transSep}>⇒</span>
+                    <span className={styles.trans}>{trans}</span>
+                  </>
+                )}
+              </div>
+            );
+          })
         )}
       </div>
     </div>

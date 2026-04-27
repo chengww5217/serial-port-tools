@@ -53,8 +53,9 @@ export function InputArea({
     const hasSpace = /\s/.test(value);
     if (hasSpace || !value) return [];
     const q = value.toLowerCase();
-    const starts = COMMANDS.filter((c) => c.name.toLowerCase().startsWith(q));
-    const contains = COMMANDS.filter(
+    const pool = COMMANDS.filter((c) => !c.disabled);
+    const starts = pool.filter((c) => c.name.toLowerCase().startsWith(q));
+    const contains = pool.filter(
       (c) => !c.name.toLowerCase().startsWith(q) && c.name.toLowerCase().includes(q),
     );
     return [...starts, ...contains].slice(0, MAX_SUGGESTIONS);

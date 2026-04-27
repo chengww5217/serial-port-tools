@@ -18,6 +18,8 @@ export type Command = {
   returns?: string;
   examples?: string[];
   notes?: string[];
+  /** 只读展示，不可发送（用于下行指令等仅作参考的条目） */
+  disabled?: boolean;
 };
 
 export const CATEGORIES = [
@@ -177,12 +179,13 @@ export const COMMANDS: Command[] = [
     ],
   },
 
-  // ===== 通讯下行（通常是接收，可用于调试时模拟） =====
+  // ===== 通讯下行（云端下发，设备仅接收，此处仅作格式参考） =====
   {
     id: 'set_properties',
     name: 'set_properties',
     category: '通讯下行',
-    desc: '（下行）云端 set_properties 控制指令，由模组下发',
+    disabled: true,
+    desc: '云端 set_properties 控制指令，由模组下发给 INC',
     syntax: 'down set_properties <siid> <piid> <value> ...',
     params: [
       { name: 'siid', placeholder: '1' },
@@ -205,7 +208,8 @@ export const COMMANDS: Command[] = [
     id: 'get_properties',
     name: 'get_properties',
     category: '通讯下行',
-    desc: '（下行）云端 get_properties 查询指令',
+    disabled: true,
+    desc: '云端 get_properties 查询指令，由模组下发给 INC',
     syntax: 'down get_properties <siid> <piid> ...',
     params: [
       { name: 'siid', placeholder: '2' },
@@ -219,7 +223,8 @@ export const COMMANDS: Command[] = [
     id: 'action',
     name: 'action',
     category: '通讯下行',
-    desc: '（下行）云端 action 调用',
+    disabled: true,
+    desc: '云端 action 调用，由模组下发给 INC',
     syntax: 'down action <siid> <aiid> <piid> <value> ...',
     params: [
       { name: 'siid', placeholder: '1' },
@@ -237,7 +242,8 @@ export const COMMANDS: Command[] = [
     id: 'MIIO_net_change',
     name: 'MIIO_net_change',
     category: '状态通知',
-    desc: '（下行）模组网络状态变化通知',
+    disabled: true,
+    desc: '模组网络状态变化通知（下行，由模组主动下发）',
     syntax: 'down MIIO_net_change <state>',
     params: [
       {
@@ -253,7 +259,8 @@ export const COMMANDS: Command[] = [
     id: 'update_fw',
     name: 'update_fw',
     category: '状态通知',
-    desc: '（下行）模组通知 INC 进行 OTA 升级',
+    disabled: true,
+    desc: '模组通知 INC 进行 OTA 升级（下行，由模组主动下发）',
     syntax: 'down update_fw',
     returns: 'INC 回复 result "ready" 或 result "busy"',
     examples: [

@@ -29,7 +29,7 @@
   color: var(--text-muted);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1;
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s, background 0.15s;
@@ -43,20 +43,32 @@
 
 .title {
   font-family: var(--font-mono);
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: 600;
   color: var(--text);
   letter-spacing: -0.2px;
 }
 
 .category {
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--text-muted);
   background: var(--surface-soft);
   border: 1px solid var(--border);
   padding: 2px 8px;
   border-radius: 999px;
   letter-spacing: 0.2px;
+}
+
+.lock {
+  font-size: 11px;
+  color: var(--text-muted);
+  background: var(--warn-weak);
+  border: 1px solid rgba(180, 83, 9, 0.25);
+  color: var(--warn);
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.2px;
+  font-weight: 500;
 }
 
 .body {
@@ -66,7 +78,7 @@
 }
 
 .desc {
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--text-muted);
   line-height: 1.55;
   padding-bottom: 14px;
@@ -78,7 +90,7 @@
 }
 
 .sectionTitle {
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 600;
   color: var(--text-faint);
   margin-bottom: 8px;
@@ -92,7 +104,7 @@
   padding: 8px 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
-  font-size: 12px;
+  font-size: 13px;
   font-family: var(--font-mono);
   color: var(--text);
   word-break: break-all;
@@ -114,7 +126,7 @@
 }
 
 .paramName {
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: var(--text);
   font-family: var(--font-mono);
   font-weight: 500;
@@ -124,7 +136,7 @@
   font-family: inherit;
   font-weight: normal;
   color: var(--text-faint);
-  font-size: 10.5px;
+  font-size: 11.5px;
   margin-left: 4px;
 }
 
@@ -136,7 +148,7 @@
   padding: 6px 9px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  font-size: 12px;
+  font-size: 13px;
   font-family: var(--font-mono);
   outline: none;
   background: var(--surface);
@@ -163,14 +175,14 @@
 }
 
 .paramDesc {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
   margin-top: 4px;
   line-height: 1.5;
 }
 
 .returns {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text);
   line-height: 1.55;
   font-family: var(--font-mono);
@@ -183,7 +195,7 @@
 .examples {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: var(--text);
   background: var(--surface-soft);
   padding: 10px 12px;
@@ -197,7 +209,7 @@
 .notes {
   margin: 0;
   padding-left: 18px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-muted);
   line-height: 1.6;
 }
@@ -214,7 +226,7 @@
 }
 
 .previewLabel {
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--text-faint);
   font-weight: 600;
   text-transform: uppercase;
@@ -225,16 +237,28 @@
 .preview {
   display: block;
   background: var(--term-bg);
-  color: #7dd3fc;
+  color: var(--term-accent);
   padding: 9px 11px;
   border-radius: var(--radius-sm);
-  font-size: 12px;
+  border: 1px solid var(--term-border);
+  font-size: 13px;
   font-family: var(--font-mono);
   word-break: break-all;
   margin-bottom: 12px;
   min-height: 16px;
   line-height: 1.5;
   letter-spacing: 0.2px;
+}
+
+.disabledBanner {
+  font-size: 12px;
+  color: var(--warn);
+  background: var(--warn-weak);
+  border: 1px solid rgba(180, 83, 9, 0.2);
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  line-height: 1.5;
+  margin-bottom: 10px;
 }
 
 .actions {
@@ -248,7 +272,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   padding: 8px 14px;
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
   font-weight: 500;
   letter-spacing: 0.1px;
@@ -271,9 +295,15 @@
   border-color: var(--border);
 }
 
-.btnGhost:hover {
+.btnGhost:hover:not(:disabled) {
   border-color: var(--border-strong);
   background: var(--surface-soft);
+}
+
+.btnPrimary:disabled,
+.btnGhost:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .empty {
@@ -287,11 +317,11 @@
 }
 
 .emptyIcon {
-  font-size: 36px;
+  font-size: 40px;
   opacity: 0.35;
 }
 
 .emptyHint {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
 }

@@ -60,6 +60,7 @@ export function TemplatePanel({ command, onFill, onSend, onBack }: Props) {
         )}
         <span className={styles.title}>{command.name}</span>
         <span className={styles.category}>{command.category}</span>
+        {command.disabled && <span className={styles.lock}>只读</span>}
       </div>
 
       <div className={styles.body}>
@@ -153,11 +154,26 @@ export function TemplatePanel({ command, onFill, onSend, onBack }: Props) {
       <div className={styles.footer}>
         <div className={styles.previewLabel}>预览</div>
         <code className={styles.preview}>{preview}</code>
+        {command.disabled && (
+          <div className={styles.disabledBanner}>
+            此指令由云端经模组下发给 INC，设备不发送，此处仅作格式参考
+          </div>
+        )}
         <div className={styles.actions}>
-          <button className={styles.btnGhost} onClick={() => onFill(preview)}>
+          <button
+            className={styles.btnGhost}
+            onClick={() => onFill(preview)}
+            disabled={command.disabled}
+            title={command.disabled ? '下行指令不可发送' : ''}
+          >
             填入输入框
           </button>
-          <button className={styles.btnPrimary} onClick={() => onSend(preview)}>
+          <button
+            className={styles.btnPrimary}
+            onClick={() => onSend(preview)}
+            disabled={command.disabled}
+            title={command.disabled ? '下行指令不可发送' : ''}
+          >
             直接发送
           </button>
         </div>

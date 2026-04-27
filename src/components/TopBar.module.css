@@ -26,13 +26,13 @@
   background: var(--text);
   color: #fff;
   border-radius: var(--radius);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.5px;
 }
 
 .title {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.2;
   color: var(--text);
@@ -40,7 +40,7 @@
 }
 
 .subtitle {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
   line-height: 1.2;
   margin-top: 2px;
@@ -59,7 +59,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
@@ -70,7 +70,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 5px 8px;
-  font-size: 12px;
+  font-size: 13px;
   font-family: var(--font-mono);
   outline: none;
   transition: border-color 0.15s, box-shadow 0.15s;
@@ -108,7 +108,7 @@
   border: 1px solid var(--border);
   border-radius: 999px;
   padding: 5px 12px;
-  font-size: 12px;
+  font-size: 13px;
   font-family: var(--font-mono);
   letter-spacing: 0.2px;
   cursor: pointer;
@@ -121,7 +121,7 @@
 }
 
 .chevDown {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-faint);
 }
 
@@ -131,7 +131,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 5px 10px;
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
@@ -147,7 +147,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   padding: 6px 14px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
@@ -185,7 +185,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 13px;
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--surface-soft);
