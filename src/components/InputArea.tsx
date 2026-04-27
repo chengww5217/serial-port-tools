@@ -66,8 +66,7 @@ export function InputArea({
     !showHistory &&
     !showSettings &&
     !sugDismissed &&
-    suggestions.length > 0 &&
-    !(suggestions.length === 1 && suggestions[0].name === value);
+    suggestions.length > 0;
 
   useEffect(() => {
     setSugIdx(0);
@@ -228,6 +227,7 @@ export function InputArea({
               const match = cmd.name.toLowerCase().startsWith(value.toLowerCase())
                 ? value.length
                 : 0;
+              const showSyntax = cmd.syntax && cmd.syntax !== cmd.name;
               return (
                 <button
                   key={cmd.id}
@@ -240,18 +240,23 @@ export function InputArea({
                   }}
                   onMouseEnter={() => setSugIdx(i)}
                 >
-                  <span className={styles.suggestName}>
-                    {match > 0 ? (
-                      <>
-                        <b>{cmd.name.slice(0, match)}</b>
-                        {cmd.name.slice(match)}
-                      </>
-                    ) : (
-                      cmd.name
-                    )}
-                  </span>
-                  <span className={styles.suggestCat}>{cmd.category}</span>
-                  <span className={styles.suggestDesc}>{cmd.desc}</span>
+                  <div className={styles.suggestTop}>
+                    <span className={styles.suggestName}>
+                      {match > 0 ? (
+                        <>
+                          <b>{cmd.name.slice(0, match)}</b>
+                          {cmd.name.slice(match)}
+                        </>
+                      ) : (
+                        cmd.name
+                      )}
+                    </span>
+                    <span className={styles.suggestCat}>{cmd.category}</span>
+                    <span className={styles.suggestDesc}>{cmd.desc}</span>
+                  </div>
+                  {showSyntax && (
+                    <div className={styles.suggestSyntax}>{cmd.syntax}</div>
+                  )}
                 </button>
               );
             })}
