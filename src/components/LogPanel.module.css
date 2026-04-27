@@ -115,6 +115,7 @@
 
 .line {
   display: flex;
+  align-items: center;
   gap: 10px;
   padding: 1px 6px;
   margin: 0 -6px;
@@ -138,7 +139,6 @@
 .arrow {
   flex-shrink: 0;
   width: 12px;
-  height: 1.65em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -157,7 +157,6 @@
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  height: 1.65em;
 }
 
 .trans {
@@ -201,19 +200,19 @@
   color: var(--log-err-text);
 }
 
+/* 跟 .line 同一套字体尺寸（mono + 13.5px + 行高 1.65）以保持视觉一致，
+   仅用颜色和 chevron 表明它是可展开的折叠行 */
 .pollLine {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 3px 6px;
+  padding: 1px 6px;
   margin: 0 -6px;
   border: none;
   border-radius: 3px;
   background: transparent;
   color: var(--term-faint);
-  font-size: 12.5px;
-  font-family: var(--font-sans);
-  letter-spacing: 0.1px;
+  font: inherit;
   cursor: pointer;
   text-align: left;
   width: calc(100% + 12px);
@@ -234,7 +233,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--term-muted);
+  color: inherit;
   flex-shrink: 0;
 }
 
@@ -247,15 +246,16 @@
 }
 
 .pollText code {
-  font-family: var(--font-mono);
-  color: var(--term-muted);
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
   background: transparent;
   padding: 0;
 }
 
 .pollBadge {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: inherit;
+  font-size: inherit;
   color: var(--term-muted);
   background: var(--term-bg);
   border: 1px solid var(--term-border);
@@ -263,6 +263,7 @@
   padding: 0 8px;
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
+  line-height: 1.3;
 }
 
 .pollSub {

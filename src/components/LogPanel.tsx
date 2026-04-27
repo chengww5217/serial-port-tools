@@ -228,7 +228,7 @@ export function LogPanel({
                   >
                     {showTimestamp && <span className={styles.ts}>{formatTs(b.lastTs)}</span>}
                     <span className={styles.pollChev}>
-                      <Chevron dir={isOpen ? 'down' : 'right'} size={10} />
+                      <Chevron dir={isOpen ? 'down' : 'right'} size={12} />
                     </span>
                     <span className={styles.pollText}>
                       轮询 <code>get_down</code> / <code>down none</code>
