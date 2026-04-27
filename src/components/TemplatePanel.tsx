@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Command } from '../data/commands';
-import { ArrowLeftIcon } from './Icons';
+import { COMMANDS } from '../data/commands';
+import { ArrowLeftIcon, CheckIcon } from './Icons';
 import styles from './TemplatePanel.module.css';
 
 type Props = {
@@ -13,23 +14,52 @@ type Props = {
 export function TemplatePanel({ command, onFill, onSend, onBack }: Props) {
   const [values, setValues] = useState<string[]>([]);
   const [extra, setExtra] = useState('');
+  const [activeSubId, setActiveSubId] = useState<string | null>(null);
+
+  const subcommands = useMemo<Command[]>(() => {
+    if (!command?.subcommands) return [];
+    return command.subcommands
+      .map((id) => COMMANDS.find((c) => c.id === id))
+      .filter((c): c is Command => !!c);
+  }, [command]);
+
+  const hasSubcommands = subcommands.length > 0;
 
   useEffect(() => {
-    if (!command) {
+    setActiveSubId(subcommands[0]?.id ?? null);
+  }, [subcommands]);
+
+  const activeCommand: Command | null = useMemo(() => {
+    if (!command) return null;
+    if (!hasSubcommands) return command;
+    return subcommands.find((c) => c.id === activeSubId) ?? subcommands[0];
+  }, [command, subcommands, hasSubcommands, activeSubId]);
+
+  useEffect(() => {
+    if (!activeCommand) {
       setValues([]);
       setExtra('');
       return;
     }
-    const next = (command.params ?? []).map((p) => p.placeholder ?? '');
+    const next = (activeCommand.params ?? []).map((p) => p.placeholder ?? '');
     setValues(next);
     setExtra('');
-  }, [command]);
+  }, [activeCommand]);
+
+  const isParamVisible = (p: { showIf?: { param: string; in: string[] } }) => {
+    if (!p.showIf || !activeCommand) return true;
+    const params = activeCommand.params ?? [];
+    const refIdx = params.findIndex((q) => q.name === p.showIf!.param);
+    if (refIdx < 0) return true;
+    return p.showIf.in.includes(values[refIdx] ?? '');
+  };
 
   const preview = useMemo(() => {
-    if (!command) return '';
-    const parts: string[] = [command.name];
-    const params = command.params ?? [];
+    if (!activeCommand) return '';
+    const parts: string[] = [activeCommand.name];
+    const params = activeCommand.params ?? [];
     params.forEach((p, i) => {
+      if (!isParamVisible(p)) return;
       const v = values[i]?.trim();
       if (v) parts.push(v);
       else if (!p.optional) parts.push(`<${p.name}>`);
@@ -37,9 +67,10 @@ export function TemplatePanel({ command, onFill, onSend, onBack }: Props) {
     const ext = extra.trim();
     if (ext) parts.push(ext);
     return parts.join(' ');
-  }, [command, values, extra]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeCommand, values, extra]);
 
-  if (!command) {
+  if (!command || !activeCommand) {
     return null;
   }
 
@@ -65,57 +96,98 @@ export function TemplatePanel({ command, onFill, onSend, onBack }: Props) {
       </div>
 
       <div className={styles.body}>
-        <div className={styles.desc}>{command.desc}</div>
+        {hasSubcommands ? (
+          <div className={styles.section}>
+            <div className={styles.sectionTitle}>请选择用途</div>
+            <div className={styles.variantList} role="radiogroup">
+              {subcommands.map((sub) => {
+                const checked = sub.id === activeCommand.id;
+                return (
+                  <label
+                    key={sub.id}
+                    className={`${styles.variantItem} ${
+                      checked ? styles.variantItemActive : ''
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name={`variant-${command.id}`}
+                      checked={checked}
+                      onChange={() => setActiveSubId(sub.id)}
+                    />
+                    <span className={styles.variantIndicator} aria-hidden="true">
+                      {checked && <CheckIcon size={12} />}
+                    </span>
+                    <span className={styles.variantText}>{sub.desc}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
+          <div className={styles.desc}>{command.desc}</div>
+        )}
 
         <div className={styles.section}>
           <div className={styles.sectionTitle}>语法</div>
-          <code className={styles.syntax}>{command.syntax}</code>
+          <code className={styles.syntax}>
+            {Array.isArray(activeCommand.syntax)
+              ? activeCommand.syntax.map((line, i) => (
+                  <div key={i} className={styles.syntaxLine}>
+                    {line}
+                  </div>
+                ))
+              : activeCommand.syntax}
+          </code>
         </div>
 
-        {command.params && command.params.length > 0 && (
+        {activeCommand.params && activeCommand.params.some(isParamVisible) && (
           <div className={styles.section}>
             <div className={styles.sectionTitle}>参数</div>
-            {command.params.map((p, i) => (
-              <div key={`${command.id}-${i}`} className={styles.paramRow}>
-                <label className={styles.paramLabel}>
-                  <span className={styles.paramName}>
-                    {p.name}
-                    {p.optional && <span className={styles.optional}>（可选）</span>}
-                  </span>
-                  {p.enum ? (
-                    <select
-                      value={values[i] ?? ''}
-                      onChange={(e) => handleSetValue(i, e.target.value)}
-                    >
-                      <option value="">--</option>
-                      {p.enum.map((opt) => (
-                        <option key={opt} value={opt}>
-                          {opt}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    <input
-                      type="text"
-                      value={values[i] ?? ''}
-                      placeholder={p.placeholder}
-                      onChange={(e) => handleSetValue(i, e.target.value)}
-                    />
-                  )}
-                </label>
-                {p.desc && <div className={styles.paramDesc}>{p.desc}</div>}
-              </div>
-            ))}
+            {activeCommand.params.map((p, i) => {
+              if (!isParamVisible(p)) return null;
+              return (
+                <div key={`${activeCommand.id}-${i}`} className={styles.paramRow}>
+                  <label className={styles.paramLabel}>
+                    <span className={styles.paramName}>
+                      {p.name}
+                      {p.optional && <span className={styles.optional}>（可选）</span>}
+                    </span>
+                    {p.enum ? (
+                      <select
+                        value={values[i] ?? ''}
+                        onChange={(e) => handleSetValue(i, e.target.value)}
+                      >
+                        {p.optional && <option value="">--</option>}
+                        {p.enum.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type="text"
+                        value={values[i] ?? ''}
+                        placeholder={p.placeholder}
+                        onChange={(e) => handleSetValue(i, e.target.value)}
+                      />
+                    )}
+                  </label>
+                  {p.desc && <div className={styles.paramDesc}>{p.desc}</div>}
+                </div>
+              );
+            })}
           </div>
         )}
 
-        {command.variadic && (
+        {activeCommand.variadic && (
           <div className={styles.section}>
             <div className={styles.sectionTitle}>
               扩展参数 <span className={styles.optional}>（可选）</span>
             </div>
-            {command.variadicHint && (
-              <div className={styles.paramDesc}>{command.variadicHint}</div>
+            {activeCommand.variadicHint && (
+              <div className={styles.paramDesc}>{activeCommand.variadicHint}</div>
             )}
             <textarea
               value={extra}
@@ -126,25 +198,25 @@ export function TemplatePanel({ command, onFill, onSend, onBack }: Props) {
           </div>
         )}
 
-        {command.returns && (
+        {activeCommand.returns && (
           <div className={styles.section}>
             <div className={styles.sectionTitle}>返回</div>
-            <div className={styles.returns}>{command.returns}</div>
+            <div className={styles.returns}>{activeCommand.returns}</div>
           </div>
         )}
 
-        {command.examples && command.examples.length > 0 && (
+        {activeCommand.examples && activeCommand.examples.length > 0 && (
           <div className={styles.section}>
             <div className={styles.sectionTitle}>示例</div>
-            <pre className={styles.examples}>{command.examples.join('\n')}</pre>
+            <pre className={styles.examples}>{activeCommand.examples.join('\n')}</pre>
           </div>
         )}
 
-        {command.notes && command.notes.length > 0 && (
+        {activeCommand.notes && activeCommand.notes.length > 0 && (
           <div className={styles.section}>
             <div className={styles.sectionTitle}>说明</div>
             <ul className={styles.notes}>
-              {command.notes.map((n, i) => (
+              {activeCommand.notes.map((n, i) => (
                 <li key={i}>{n}</li>
               ))}
             </ul>
@@ -155,7 +227,7 @@ export function TemplatePanel({ command, onFill, onSend, onBack }: Props) {
       <div className={styles.footer}>
         <div className={styles.previewLabel}>预览</div>
         <code className={styles.preview}>{preview}</code>
-        {command.disabled && (
+        {activeCommand.disabled && (
           <div className={styles.disabledBanner}>
             此指令由云端经模组下发给 INC，设备不发送，此处仅作格式参考
           </div>
@@ -164,16 +236,16 @@ export function TemplatePanel({ command, onFill, onSend, onBack }: Props) {
           <button
             className={styles.btnGhost}
             onClick={() => onFill(preview)}
-            disabled={command.disabled}
-            title={command.disabled ? '下行指令不可发送' : ''}
+            disabled={activeCommand.disabled}
+            title={activeCommand.disabled ? '下行指令不可发送' : ''}
           >
             填入输入框
           </button>
           <button
             className={styles.btnPrimary}
             onClick={() => onSend(preview)}
-            disabled={command.disabled}
-            title={command.disabled ? '下行指令不可发送' : ''}
+            disabled={activeCommand.disabled}
+            title={activeCommand.disabled ? '下行指令不可发送' : ''}
           >
             直接发送
           </button>

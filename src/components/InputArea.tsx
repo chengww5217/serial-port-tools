@@ -52,7 +52,7 @@ export function InputArea({
   const suggestions = useMemo(() => {
     if (!autoComplete || !value) return [];
     const q = value.toLowerCase();
-    const pool = COMMANDS.filter((c) => !c.disabled);
+    const pool = COMMANDS.filter((c) => !c.disabled && !c.hiddenInSuggest);
     const starts = pool.filter((c) => c.name.toLowerCase().startsWith(q));
     // Only allow "contains" fuzziness for a single-word query;
     // once the user types a space, we only keep strict prefix matches so that

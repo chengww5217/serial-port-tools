@@ -4,6 +4,8 @@ export type ParamDef = {
   placeholder?: string;
   enum?: string[];
   optional?: boolean;
+  /** 仅当同一指令中另一参数取特定值时才显示并参与预览 */
+  showIf?: { param: string; in: string[] };
 };
 
 export type Command = {
@@ -11,7 +13,8 @@ export type Command = {
   name: string;
   category: string;
   desc: string;
-  syntax: string;
+  /** 单行语法；多用法时用数组分行展示 */
+  syntax: string | string[];
   params?: ParamDef[];
   variadic?: boolean;
   variadicHint?: string;
@@ -22,6 +25,10 @@ export type Command = {
   disabled?: boolean;
   /** 在左侧指令目录里隐藏（用于自动补全细化项，如 `time posix`） */
   hiddenInCatalog?: boolean;
+  /** 在输入框自动补全里隐藏（用于只在目录详情里展示的伞形条目，如 `ble_config`） */
+  hiddenInSuggest?: boolean;
+  /** 本指令的各种子用法 id，详情面板会逐条展开解释；示例/返回改由子条目提供 */
+  subcommands?: string[];
 };
 
 export const CATEGORIES = [
@@ -75,19 +82,33 @@ export const COMMANDS: Command[] = [
     name: 'ble_config',
     category: '基础设置',
     desc: '设置、查看模组 PID 及 BLE 固件版本号',
-    syntax: 'ble_config set <pid> <ble_version> | ble_config dump',
+    syntax: ['ble_config set <pid> <ble_version>', 'ble_config dump'],
+    hiddenInSuggest: true,
+    subcommands: ['ble_config_set', 'ble_config_dump'],
+  },
+  {
+    id: 'ble_config_set',
+    name: 'ble_config set',
+    category: '基础设置',
+    hiddenInCatalog: true,
+    desc: '设置模组 PID 及 BLE 固件版本号',
+    syntax: 'ble_config set <pid> <ble_version>',
     params: [
-      { name: 'action', enum: ['set', 'dump'], desc: '操作类型' },
-      { name: 'pid', optional: true, placeholder: '156', desc: '十进制 PID，<65536' },
-      { name: 'ble_version', optional: true, placeholder: '0001', desc: '与 MCU 的版本保持一致' },
+      { name: 'pid', placeholder: '156', desc: '十进制 PID，<65536' },
+      { name: 'ble_version', placeholder: '0001', desc: '与 MCU 的版本保持一致' },
     ],
-    returns: 'ok 或 PID 及 BLE 固件版本',
-    examples: [
-      '↑ ble_config set 156 0001',
-      '↓ ok',
-      '↑ ble_config dump',
-      '↓ ["product id":156,"version":1.3.0_0000]',
-    ],
+    returns: 'ok',
+    examples: ['↑ ble_config set 156 0001', '↓ ok'],
+  },
+  {
+    id: 'ble_config_dump',
+    name: 'ble_config dump',
+    category: '基础设置',
+    hiddenInCatalog: true,
+    desc: '查看模组 PID 及 BLE 固件版本号',
+    syntax: 'ble_config dump',
+    returns: 'PID 及 BLE 固件版本',
+    examples: ['↑ ble_config dump', '↓ ["product id":156,"version":1.3.0_0000]'],
   },
   {
     id: 'mcu_version',

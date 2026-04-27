@@ -104,6 +104,14 @@ export function XIcon(p: IconProps) {
   );
 }
 
+export function CheckIcon(p: IconProps) {
+  return (
+    <Icon {...p} strokeWidth={p.strokeWidth ?? 2.25}>
+      <path d="M3.3 8.4l3.2 3.2 6.2-6.8" />
+    </Icon>
+  );
+}
+
 export function InfoIcon(p: IconProps) {
   return (
     <Icon {...p}>
