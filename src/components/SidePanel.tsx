@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Chevron } from './Chevron';
 import { PanelLeftCloseIcon, PanelRightCloseIcon } from './Icons';
 import styles from './SidePanel.module.css';
@@ -15,6 +15,8 @@ type Props = {
   children: ReactNode;
 };
 
+const RAIL_WIDTH = 32;
+
 export function SidePanel({
   side,
   width,
@@ -27,6 +29,7 @@ export function SidePanel({
   children,
 }: Props) {
   const startRef = useRef<{ x: number; w: number } | null>(null);
+  const [resizing, setResizing] = useState(false);
 
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
@@ -39,6 +42,7 @@ export function SidePanel({
     const onUp = () => {
       if (!startRef.current) return;
       startRef.current = null;
+      setResizing(false);
       document.body.style.userSelect = '';
       document.body.style.cursor = '';
     };
@@ -52,19 +56,34 @@ export function SidePanel({
 
   const onResizerDown = (e: React.MouseEvent) => {
     startRef.current = { x: e.clientX, w: width };
+    setResizing(true);
     document.body.style.userSelect = 'none';
     document.body.style.cursor = 'col-resize';
   };
 
-  // 同时挂载折叠态（rail）与展开态（panel），通过 display 切换，
-  // 这样 children 不会 unmount，内部状态（query / 分组展开 / 滚动位置）得以保留。
+  // 单一外壳 slot 控制宽度过渡；rail 与 panelInner 叠放并以 opacity 交叉淡入淡出，
+  // children 始终挂载以保留内部状态（query / 分组展开 / 滚动位置）。
+  const slotClass = [
+    styles.slot,
+    side === 'left' ? styles.slotLeft : styles.slotRight,
+    resizing ? styles.noTransition : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <>
+    <div
+      className={slotClass}
+      style={{ width: collapsed ? RAIL_WIDTH : width }}
+    >
       <div
-        className={`${styles.rail} ${side === 'left' ? styles.railLeft : styles.railRight}`}
-        onClick={() => setCollapsed(false)}
+        className={styles.rail}
+        onClick={() => collapsed && setCollapsed(false)}
         title={`展开${title}`}
-        style={{ display: collapsed ? 'flex' : 'none' }}
+        style={{
+          opacity: collapsed ? 1 : 0,
+          pointerEvents: collapsed ? 'auto' : 'none',
+        }}
       >
         <span className={styles.chev}>
           <Chevron dir={side === 'left' ? 'right' : 'left'} size={12} />
@@ -72,8 +91,11 @@ export function SidePanel({
         <span className={styles.railTitle}>{title}</span>
       </div>
       <div
-        className={`${styles.panel} ${side === 'left' ? styles.panelLeft : styles.panelRight}`}
-        style={{ width, display: collapsed ? 'none' : 'flex' }}
+        className={styles.panelInner}
+        style={{
+          opacity: collapsed ? 0 : 1,
+          pointerEvents: collapsed ? 'none' : 'auto',
+        }}
       >
         <button
           className={`${styles.collapseBtn} ${side === 'left' ? styles.collapseBtnLeft : styles.collapseBtnRight}`}
@@ -87,11 +109,13 @@ export function SidePanel({
           )}
         </button>
         {children}
+      </div>
+      {!collapsed && (
         <div
           className={`${styles.resizer} ${side === 'left' ? styles.resizerRight : styles.resizerLeft}`}
           onMouseDown={onResizerDown}
         />
-      </div>
-    </>
+      )}
+    </div>
   );
 }
