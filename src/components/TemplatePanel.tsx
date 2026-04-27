@@ -258,7 +258,7 @@ export function TemplatePanel({ command, onFill, onSend, onBack }: Props) {
         <code className={styles.preview}>{preview}</code>
         {activeCommand.disabled && (
           <div className={styles.disabledBanner}>
-            此指令由云端经模组下发给 INC，设备不发送，此处仅作格式参考
+            此指令由云端经模组下发给 MCU，设备不发送，此处仅作格式参考
           </div>
         )}
         <div className={styles.actions}>
