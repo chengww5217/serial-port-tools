@@ -116,12 +116,33 @@ export default function App() {
     saveJSON(LAYOUT_KEY, layout);
   }, [layout]);
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
+    const root = document.documentElement;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = (pref: Theme) => {
+      const resolved: 'light' | 'dark' =
+        pref === 'auto' ? (mq.matches ? 'dark' : 'light') : pref;
+      root.setAttribute('data-theme', resolved);
+      root.setAttribute('data-theme-pref', pref);
+    };
+    apply(theme);
     try {
       localStorage.setItem(THEME_KEY, theme);
     } catch {
       /* ignore */
     }
+    if (theme !== 'auto') return;
+    const onChange = () => apply('auto');
+    // 新接口 (Chrome 61+/Safari 14+) 优先；旧 Safari / WebView 回落到 addListener
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', onChange);
+      return () => mq.removeEventListener('change', onChange);
+    }
+    const legacy = mq as MediaQueryList & {
+      addListener?: (cb: (e: MediaQueryListEvent) => void) => void;
+      removeListener?: (cb: (e: MediaQueryListEvent) => void) => void;
+    };
+    legacy.addListener?.(onChange);
+    return () => legacy.removeListener?.(onChange);
   }, [theme]);
 
   const patchLayout = (p: Partial<Layout>) => setLayout((prev) => ({ ...prev, ...p }));
