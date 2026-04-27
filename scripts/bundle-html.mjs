@@ -79,7 +79,8 @@ async function main() {
       const code = await readFile(resolveAsset(src), 'utf8');
       const safe = code.replace(/<\/script>/gi, '<\\/script>');
       const typeAttr = /type="module"/.test(full) ? ' type="module"' : '';
-      html = html.replace(placeholder, `<script${typeAttr}>${safe}</script>`);
+      const replacement = `<script${typeAttr}>${safe}</script>`;
+      html = html.replace(placeholder, () => replacement);
     } catch (e) {
       console.warn(`! 无法内联脚本 ${src}: ${e.message}`);
       html = html.replace(placeholder, full);
@@ -99,7 +100,8 @@ async function main() {
   for (const { placeholder, href, full } of linkTasks) {
     try {
       const css = await readFile(resolveAsset(href), 'utf8');
-      html = html.replace(placeholder, `<style>${css}</style>`);
+      const replacement = `<style>${css}</style>`;
+      html = html.replace(placeholder, () => replacement);
     } catch (e) {
       console.warn(`! 无法内联样式 ${href}: ${e.message}`);
       html = html.replace(placeholder, full);
