@@ -5,8 +5,10 @@ import {
   ArrowDownIcon,
   ArrowRightLongIcon,
   ArrowUpIcon,
+  DownloadIcon,
   InboxIcon,
   InfoIcon,
+  TrashIcon,
   XIcon,
 } from './Icons';
 import styles from './LogPanel.module.css';
@@ -197,12 +199,24 @@ export function LogPanel({
         <span className={styles.stat}>
           RX <b>{rxCount}</b>
         </span>
-        <button className={styles.btn} onClick={onClear}>
-          清空
-        </button>
-        <button className={styles.btn} onClick={onSave}>
-          导出
-        </button>
+        <div className={styles.btnGroup}>
+          <button
+            className={`${styles.btn} ${styles.btnDanger}`}
+            onClick={onClear}
+            title="清空当前日志"
+          >
+            <TrashIcon size={13} strokeWidth={1.75} />
+            清空
+          </button>
+          <button
+            className={`${styles.btn} ${styles.btnPrimary}`}
+            onClick={onSave}
+            title="导出日志为文件"
+          >
+            <DownloadIcon size={13} strokeWidth={1.75} />
+            导出
+          </button>
+        </div>
       </div>
 
       <div ref={scrollRef} className={styles.log}>

@@ -63,21 +63,51 @@
   text-align: right;
 }
 
+.btnGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   background: transparent;
-  color: var(--term-muted);
-  border: 1px solid var(--term-border);
   border-radius: var(--radius-sm);
-  padding: 4px 10px;
+  padding: 4px 10px 4px 9px;
   font-size: 12.5px;
   cursor: pointer;
+  user-select: none;
   transition: color 0.15s, border-color 0.15s, background 0.15s;
 }
 
-.btn:hover {
-  color: var(--term-text);
-  border-color: var(--term-border-strong);
-  background: var(--log-hover);
+.btn:active {
+  transform: translateY(0.5px);
+}
+
+.btnDanger {
+  color: color-mix(in srgb, var(--log-err-arrow) 85%, var(--term-muted));
+  border: 1px solid color-mix(in srgb, var(--log-err-arrow) 45%, var(--term-border));
+  background: color-mix(in srgb, var(--log-err-arrow) 6%, transparent);
+}
+
+.btnDanger:hover {
+  color: var(--accent-text, #fff);
+  border-color: var(--log-err-arrow);
+  background: var(--log-err-arrow);
+}
+
+.btnPrimary {
+  color: var(--term-accent);
+  border: 1px solid color-mix(in srgb, var(--term-accent) 45%, var(--term-border));
+  background: color-mix(in srgb, var(--term-accent) 6%, transparent);
+}
+
+.btnPrimary:hover {
+  color: var(--accent-text, #fff);
+  border-color: var(--term-accent);
+  background: var(--term-accent);
 }
 
 .log {

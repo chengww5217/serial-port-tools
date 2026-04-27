@@ -172,6 +172,28 @@ export function PlugIcon(p: IconProps) {
   );
 }
 
+/** 垃圾桶图标：用于「清空」按钮 */
+export function TrashIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <path d="M2.5 4.5h11" />
+      <path d="M6 4.5V3a1 1 0 011-1h2a1 1 0 011 1v1.5" />
+      <path d="M3.8 4.5l.7 8.2a1.5 1.5 0 001.5 1.3h4a1.5 1.5 0 001.5-1.3l.7-8.2" />
+      <path d="M6.7 7.3v4.2M9.3 7.3v4.2" />
+    </Icon>
+  );
+}
+
+/** 下载图标：用于「导出」按钮 */
+export function DownloadIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <path d="M8 2.5v7.5M4.5 7L8 10.5 11.5 7" />
+      <path d="M2.5 12.5v1a1 1 0 001 1h9a1 1 0 001-1v-1" />
+    </Icon>
+  );
+}
+
 /** 旋转加载圈，用于连接中状态 */
 export function LoaderIcon({ size = 14, strokeWidth = 1.75 }: IconProps) {
   return (
