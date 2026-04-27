@@ -76,7 +76,19 @@ function translateUp(cmd: string, args: string[]): string | null {
         return `设置 PID=${args[1] ?? '?'} BLE 版本=${args[2] ?? '?'}`;
       return null;
     case 'mcu_version':
-      return `设置 INC 固件版本 = ${args[0] ?? '?'}`;
+      return `设置 MCU 固件版本 = ${args[0] ?? '?'}`;
+    case 'set_log_level': {
+      const lv = args[0];
+      const map: Record<string, string> = {
+        '0': 'debug',
+        '1': 'info',
+        '2': 'warning',
+        '3': 'error',
+        '4': 'fatal',
+        '5': 'off',
+      };
+      return lv ? `设置日志级别 = ${map[lv] ?? lv}` : '设置日志级别';
+    }
     case 'get_down':
       return '请求下行指令';
     case 'result':
@@ -97,6 +109,8 @@ function translateUp(cmd: string, args: string[]): string | null {
       return '重启模组';
     case 'restore':
       return '恢复出厂设置并重启';
+    case 'reset_wifi':
+      return '重置 Wi-Fi 配置（保留蓝牙配对）';
     case 'factory':
       return '进入产测模式';
     case 'net':
@@ -106,7 +120,7 @@ function translateUp(cmd: string, args: string[]): string | null {
     case 'mac':
       return '查询 MAC 地址';
     case 'version':
-      return '查询 INC 固件版本';
+      return '查询模组固件版本';
     case 'help':
       return '查询支持的指令';
     default:
