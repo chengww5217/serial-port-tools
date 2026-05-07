@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { SerialConfig, SerialStatus } from '../hooks/useSerial';
+import type { AppMode } from '../utils/route';
 import { Chevron } from './Chevron';
 import { LoaderIcon, PlugIcon, XIcon } from './Icons';
 import { Logo } from './Logo';
@@ -16,6 +17,8 @@ type Props = {
   onDisconnect: () => void;
   theme: Theme;
   onThemeChange: (t: Theme) => void;
+  mode: AppMode;
+  onSwitchMode: (target: AppMode) => void;
 };
 
 export function TopBar({
@@ -28,7 +31,10 @@ export function TopBar({
   onDisconnect,
   theme,
   onThemeChange,
+  mode,
+  onSwitchMode,
 }: Props) {
+  const isPlayground = mode === 'mock';
   const connected = status === 'connected';
   const [expanded, setExpanded] = useState(!connected);
   const showConfig = expanded || !connected;
@@ -39,17 +45,39 @@ export function TopBar({
     <header className={styles.topbar}>
       <div className={styles.brand}>
         <Logo size={30} />
-        <div>
-          <div className={styles.title}>MIoT 串口指令工具</div>
-          <a
-            className={styles.subtitle}
-            href="https://iot.mi.com/v2/new/doc/embedded-dev/module-dev/function-dev/serial-communication"
-            target="_blank"
-            rel="noreferrer"
-            title="查看 MIoT 串口通讯官方文档"
-          >
-            在线 Web Serial · 指令文档
-          </a>
+        <div className={styles.brandText}>
+          <div className={styles.titleRow}>
+            <span className={styles.title}>MIoT 串口指令工具</span>
+            {isPlayground && (
+              <span className={styles.modeBadge} title="当前为 Playground 模式，连接与通讯均为 mock，不需要真实模组">
+                Playground
+              </span>
+            )}
+          </div>
+          <div className={styles.subtitleRow}>
+            <a
+              className={styles.subtitle}
+              href="https://iot.mi.com/v2/new/doc/embedded-dev/module-dev/function-dev/serial-communication"
+              target="_blank"
+              rel="noreferrer"
+              title="查看 MIoT 串口通讯官方文档"
+            >
+              {isPlayground ? '体验模式 · 指令文档' : '在线 Web Serial · 指令文档'}
+            </a>
+            <span className={styles.subtitleSep} aria-hidden>·</span>
+            <button
+              type="button"
+              className={styles.modeLink}
+              onClick={() => onSwitchMode(isPlayground ? 'real' : 'mock')}
+              title={
+                isPlayground
+                  ? '切回真实串口（需要 Chromium 内核浏览器与硬件模组）'
+                  : '没有模组？点击进入 Playground，连接和通讯全部使用 mock'
+              }
+            >
+              {isPlayground ? '返回真实串口' : '试用 Playground →'}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -165,10 +193,18 @@ export function TopBar({
             className={`${styles.connect} ${styles.connectOff}`}
             onClick={onConnect}
             disabled={!isSupported}
-            title={isSupported ? '点击选择串口并连接' : '当前浏览器不支持 Web Serial API'}
+            title={
+              isPlayground
+                ? '点击开始体验（mock 模组）'
+                : isSupported
+                  ? '点击选择串口并连接'
+                  : '当前浏览器不支持 Web Serial API'
+            }
           >
             <PlugIcon size={14} />
-            <span className={styles.connectLabel}>连接串口</span>
+            <span className={styles.connectLabel}>
+              {isPlayground ? '开始体验' : '连接串口'}
+            </span>
           </button>
         )}
       </div>

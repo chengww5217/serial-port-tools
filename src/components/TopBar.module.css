@@ -17,11 +17,23 @@
   min-width: 0;
 }
 
+.brandText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .logo {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .title {
@@ -32,19 +44,64 @@
   letter-spacing: -0.1px;
 }
 
-.subtitle {
-  display: inline-block;
-  font-size: 12px;
-  color: var(--text-faint);
-  line-height: 1.2;
+.modeBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-weak);
+  border: 1px solid var(--accent-weak);
+  border-radius: 999px;
+  line-height: 1.4;
+}
+
+.subtitleRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--text-faint);
   letter-spacing: 0.3px;
   text-transform: uppercase;
+}
+
+.subtitle {
+  display: inline-block;
+  color: inherit;
   text-decoration: none;
   transition: color 0.15s;
 }
 
 .subtitle:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.subtitleSep {
+  color: var(--text-faint);
+  opacity: 0.7;
+}
+
+.modeLink {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--text-faint);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.modeLink:hover {
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 2px;

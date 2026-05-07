@@ -7,7 +7,9 @@ import { TemplatePanel } from './components/TemplatePanel';
 import type { Theme } from './components/ThemeToggle';
 import { TopBar } from './components/TopBar';
 import type { Command } from './data/commands';
+import { useMockSerial } from './hooks/useMockSerial';
 import { useSerial, type SerialConfig } from './hooks/useSerial';
+import { detectMode, switchMode, type AppMode } from './utils/route';
 import styles from './App.module.css';
 
 const DEFAULT_CONFIG: SerialConfig = {
@@ -61,6 +63,7 @@ const DEFAULT_OPTIONS: Options = {
 };
 
 export default function App() {
+  const [mode] = useState<AppMode>(() => detectMode());
   const [config, setConfig] = useState<SerialConfig>(() => loadJSON(CONFIG_KEY, DEFAULT_CONFIG));
   const [options, setOptions] = useState<Options>(() => loadJSON(OPTIONS_KEY, DEFAULT_OPTIONS));
   const [layout, setLayout] = useState<Layout>(() => loadJSON(LAYOUT_KEY, DEFAULT_LAYOUT));
@@ -98,10 +101,20 @@ export default function App() {
     [appendLog],
   );
 
-  const { status, portInfo, isSupported, connect, disconnect, writeText } = useSerial(
-    onLine,
-    onSerialError,
-  );
+  // 始终调用两个 hook 以满足 hooks 调用顺序要求；mode 决定走哪一份。
+  // 各自的 useEffect / ref 在另一模式下都是空闲的，没有副作用。
+  const realApi = useSerial(onLine, onSerialError);
+  const mockApi = useMockSerial(onLine, onSerialError);
+  const { status, portInfo, isSupported, connect, disconnect, writeText } =
+    mode === 'mock' ? mockApi : realApi;
+
+  // hash 路由切换：用户改 hash 或点击切换按钮时整体 reload，
+  // 让 real / mock 两端的 hook 都重新初始化，避免跨模式残留状态。
+  useEffect(() => {
+    const onHashChange = () => window.location.reload();
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   useEffect(() => {
     saveJSON(CONFIG_KEY, config);
@@ -288,9 +301,11 @@ export default function App() {
         onDisconnect={handleDisconnect}
         theme={theme}
         onThemeChange={setTheme}
+        mode={mode}
+        onSwitchMode={switchMode}
       />
 
-      {!isSupported && (
+      {mode === 'real' && !isSupported && (
         <div className={styles.warn}>
           当前浏览器不支持 Web Serial API，请使用 Chrome / Edge / Opera 等 Chromium 内核浏览器
         </div>
