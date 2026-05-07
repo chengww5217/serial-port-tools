@@ -1,8 +1,16 @@
-# MIoT 串口指令工具
+<p align="center">
+  <img src="public/favicon.svg" alt="MIoT 串口指令工具" width="84" height="84" />
+</p>
 
+<h1 align="center">MIoT 串口指令工具</h1>
+
+<p align="center">
 基于 Web Serial API 的 MIoT 模组串口调试工具，浏览器里即可完成接入模组的连接、下发、日志分析。可离线打包成单个 HTML 分发。
+</p>
 
-在线文档：[MIoT 串口通讯](https://iot.mi.com/v2/new/doc/embedded-dev/module-dev/function-dev/serial-communication)
+<p align="center">
+在线文档：<a href="https://iot.mi.com/v2/new/doc/embedded-dev/module-dev/function-dev/serial-communication">MIoT 串口通讯</a>
+</p>
 
 ## 功能特性
 
@@ -43,13 +51,16 @@
 ```bash
 pnpm install          # 安装依赖
 pnpm dev              # 本地开发，默认 http://localhost:5173
-pnpm build            # 生产构建，产物在 dist/
-pnpm bundle           # 生产构建 + 内联成 dist/serial-port-tools.html
+pnpm build            # 生产构建：dist/（含 index.html + assets/） + dist/serial-port-tools.offline.html
+pnpm build:web        # 只跑 Vite 构建，不内联单文件
 pnpm bundle:only      # 只对现有 dist/ 进行内联打包
 pnpm lint             # ESLint 检查
 ```
 
-`pnpm bundle` 会把 JS / CSS / favicon 全部内联进单个 HTML（约 275 KB），直接双击即可离线使用。
+`pnpm build` 默认会同时产出两份：
+
+- `dist/` 完整目录：标准 SPA 部署产物（如 Cloudflare Pages、Vercel、Nginx）
+- `dist/serial-port-tools.offline.html`：JS / CSS / favicon 全部内联（约 275 KB），双击即可离线使用
 
 ## 浏览器兼容性
 
