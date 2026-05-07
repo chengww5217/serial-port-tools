@@ -233,12 +233,13 @@
   background: var(--accent);
   color: var(--accent-text);
   padding: 6px 16px;
-  box-shadow: 0 1px 2px rgba(29, 78, 216, 0.2);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 .connectOff:hover:not(:disabled) {
   background: var(--accent-hover);
-  box-shadow: 0 0 0 3px var(--accent-weak), 0 1px 2px rgba(29, 78, 216, 0.25);
+  box-shadow: 0 0 0 3px var(--accent-weak),
+    0 1px 2px color-mix(in srgb, var(--accent) 28%, transparent);
 }
 
 .connectOff:disabled {
@@ -252,26 +253,26 @@
 .connectBusy {
   background: var(--warn-weak);
   color: var(--warn);
-  border-color: rgba(180, 83, 9, 0.25);
+  border-color: color-mix(in srgb, var(--warn) 32%, transparent);
 }
 
 /* 已连接：绿色状态 chip，末尾有 × 明示点击断开 */
 .connectOn {
   background: var(--ok-weak);
   color: var(--ok);
-  border-color: rgba(4, 120, 87, 0.25);
+  border-color: color-mix(in srgb, var(--ok) 32%, transparent);
   padding: 5px 6px 5px 12px;
 }
 
 .connectOn:hover {
   background: var(--danger-weak);
   color: var(--danger);
-  border-color: rgba(185, 28, 28, 0.3);
+  border-color: color-mix(in srgb, var(--danger) 36%, transparent);
 }
 
 .connectOn:hover .pulseDot {
   background: var(--danger);
-  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.18);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent);
 }
 
 .connectOn:hover .disconnectIcon {
@@ -285,7 +286,7 @@
   height: 8px;
   border-radius: 50%;
   background: var(--ok);
-  box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.18);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent);
   flex-shrink: 0;
   transition: background 0.15s, box-shadow 0.15s;
 }
@@ -297,7 +298,7 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: rgba(4, 120, 87, 0.12);
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
   border: 1px solid transparent;
   color: var(--ok);
   flex-shrink: 0;

@@ -81,55 +81,55 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  /* Surfaces — lifted off pure-black, wide step-up so panels visibly separate */
-  --bg: #17171c;
-  --surface: #22222a;
-  --surface-soft: #2d2d37;
-  --surface-hover: #3a3a46;
+  /* Surfaces — softer "dimmed" base, clearly lifted panels for visible separation */
+  --bg: #1d1d24;
+  --surface: #282831;
+  --surface-soft: #33333d;
+  --surface-hover: #3e3e4a;
 
-  /* Borders — enough contrast against lifted surfaces */
-  --border: #32323d;
-  --border-strong: #4a4a58;
+  /* Borders — readable on lifted surfaces */
+  --border: #41414f;
+  --border-strong: #595970;
 
-  /* Text — warm neutral, not full white */
-  --text: #ededef;
-  --text-muted: #9b9ba3;
-  --text-faint: #62626a;
+  /* Text — restored legibility (faint hits AA on bg, muted is well over AA) */
+  --text: #f0f0f3;
+  --text-muted: #b4b4be;
+  --text-faint: #82828d;
 
-  /* Accent — deep navy blue, more reserved on dark bg */
-  --accent: #1f48c9;
-  --accent-hover: #3763dc;
-  --accent-weak: rgba(31, 72, 201, 0.18);
+  /* Accent — brighter sky blue, balanced against both dark bg and white text */
+  --accent: #6c95ff;
+  --accent-hover: #8aafff;
+  --accent-weak: rgba(108, 149, 255, 0.18);
   --accent-text: #ffffff;
 
-  /* Status — muted, not neon */
-  --ok: #3ecf8e;
-  --ok-weak: rgba(62, 207, 142, 0.14);
-  --warn: #f0b429;
-  --warn-weak: rgba(240, 180, 41, 0.14);
-  --danger: #f05763;
-  --danger-weak: rgba(240, 87, 99, 0.14);
+  /* Status — vivid enough to read on dark, paired weak fills are visible */
+  --ok: #4ade80;
+  --ok-weak: rgba(74, 222, 128, 0.16);
+  --warn: #fbbf24;
+  --warn-weak: rgba(251, 191, 36, 0.15);
+  --danger: #fb7185;
+  --danger-weak: rgba(251, 113, 133, 0.18);
 
-  /* Terminal region — deeper than main, but not pitch-black */
-  --term-bg: #0d0d11;
-  --term-surface: #17171c;
-  --term-border: #252530;
-  --term-border-strong: #383844;
-  --term-text: #e6e6e9;
-  --term-muted: #8c8c95;
-  --term-faint: #55555e;
-  --term-accent: #6d94f7;
+  /* Terminal region — slightly deeper than main, like a recessed well */
+  --term-bg: #16161b;
+  --term-surface: #1d1d24;
+  --term-border: #30303a;
+  --term-border-strong: #46465a;
+  --term-text: #ececef;
+  --term-muted: #a4a4ae;
+  --term-faint: #75757f;
+  --term-accent: #8eb1ff;
 
-  /* Log direction colors — four distinct hues on near-black */
-  --log-tx-arrow: #f59e0b;
-  --log-tx-text: #fcd34d;
-  --log-rx-arrow: #34d399;
-  --log-rx-text: #86efac;
-  --log-info-arrow: #6d94f7;
-  --log-info-text: #a3b9f9;
-  --log-err-arrow: #f05763;
-  --log-err-text: #fda4af;
-  --log-hover: rgba(255, 255, 255, 0.05);
+  /* Log direction colors — four distinct hues, brighter for dark bg */
+  --log-tx-arrow: #fbbf24;
+  --log-tx-text: #fde68a;
+  --log-rx-arrow: #4ade80;
+  --log-rx-text: #bbf7d0;
+  --log-info-arrow: #8eb1ff;
+  --log-info-text: #c2d3ff;
+  --log-err-arrow: #fb7185;
+  --log-err-text: #fecdd3;
+  --log-hover: rgba(255, 255, 255, 0.06);
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
   --shadow: 0 2px 10px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.4);
