@@ -24,12 +24,14 @@ export function CommandList({ selectedId, onSelect }: Props) {
     const q = query.trim().toLowerCase();
     const visible = COMMANDS.filter((c) => !c.hiddenInCatalog);
     const filtered = q
-      ? visible.filter(
-          (c) =>
+      ? visible.filter((c) => {
+          const syntax = Array.isArray(c.syntax) ? c.syntax.join(' ') : c.syntax;
+          return (
             c.name.toLowerCase().includes(q) ||
             c.desc.toLowerCase().includes(q) ||
-            c.syntax.toLowerCase().includes(q),
-        )
+            syntax.toLowerCase().includes(q)
+          );
+        })
       : visible;
     const map = new Map<string, Command[]>();
     for (const cat of CATEGORIES) map.set(cat, []);
