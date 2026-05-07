@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
-    "bundle": "node scripts/bundle-html.mjs",
+    "build": "tsc -b && vite build && node scripts/bundle-html.mjs --no-build",
+    "build:web": "tsc -b && vite build",
     "bundle:only": "node scripts/bundle-html.mjs --no-build",
     "lint": "eslint .",
     "preview": "vite preview"

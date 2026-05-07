@@ -2,7 +2,7 @@
 // 将 Vite 生产包（dist/）打包成单一 HTML 文件：
 // - 把所有 <script src="..."> 与 <link rel="stylesheet" href="..."> 内联
 // - 把 <link rel="icon" href="..."> 转成 data URI
-// - 产物写到 dist/serial-port-tools.html，可直接拖进浏览器离线打开
+// - 产物写到 dist/serial-port-tools.offline.html，可直接拖进浏览器离线打开
 //
 // 用法：
 //   node scripts/bundle-html.mjs            # 先构建后打包
@@ -14,7 +14,7 @@ import { dirname, join, resolve } from 'node:path';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
-const OUT = join(DIST, 'serial-port-tools.html');
+const OUT = join(DIST, 'serial-port-tools.offline.html');
 
 const skipBuild = process.argv.includes('--no-build');
 
