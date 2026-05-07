@@ -63,7 +63,7 @@ const DEFAULT_OPTIONS: Options = {
 };
 
 export default function App() {
-  const [mode] = useState<AppMode>(() => detectMode());
+  const [mode, setMode] = useState<AppMode>(() => detectMode());
   const [config, setConfig] = useState<SerialConfig>(() => loadJSON(CONFIG_KEY, DEFAULT_CONFIG));
   const [options, setOptions] = useState<Options>(() => loadJSON(OPTIONS_KEY, DEFAULT_OPTIONS));
   const [layout, setLayout] = useState<Layout>(() => loadJSON(LAYOUT_KEY, DEFAULT_LAYOUT));
@@ -108,13 +108,30 @@ export default function App() {
   const { status, portInfo, isSupported, connect, disconnect, writeText } =
     mode === 'mock' ? mockApi : realApi;
 
-  // hash 路由切换：用户改 hash 或点击切换按钮时整体 reload，
-  // 让 real / mock 两端的 hook 都重新初始化，避免跨模式残留状态。
+  // hash 路由切换：两端 hook 始终常驻，直接用 setMode 切换显示哪边即可，
+  // 避免整页 reload 带来的白屏闪烁。切换时把旧模式的连接断掉、清空日志，
+  // 等价于过去 reload 后的"干净起点"。
+  const realDisconnect = realApi.disconnect;
+  const mockDisconnect = mockApi.disconnect;
   useEffect(() => {
-    const onHashChange = () => window.location.reload();
+    const onHashChange = () => setMode(detectMode());
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
+
+  const prevModeRef = useRef(mode);
+  useEffect(() => {
+    if (prevModeRef.current === mode) return;
+    const prev = prevModeRef.current;
+    prevModeRef.current = mode;
+    if (prev === 'mock') mockDisconnect().catch(() => void 0);
+    else realDisconnect().catch(() => void 0);
+    setLog([]);
+    setTxCount(0);
+    setRxCount(0);
+    setInputValue('');
+    setSelected(null);
+  }, [mode, mockDisconnect, realDisconnect]);
 
   // tab 标题前缀，让多 tab 切换时也能区分 playground 与真实模式
   useEffect(() => {
