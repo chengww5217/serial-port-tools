@@ -30,6 +30,12 @@
 - 侧栏（指令目录 ↔ 参数详情）可折叠、可拖拽调宽
 - 全 SVG 图标，浅色极简配色 + 深色终端区
 
+**Playground（mock 模式）**
+- 切到 `#/playground` 进入纯前端模拟，免真实模组即可演示完整链路
+- 内置一台 mock 设备：`model` / `mcu_version` / `ble_config` / `echo` / `set_log_level` / `reboot|restore|reset_wifi|factory` / `net|mac|version|time` / `get_down` 等指令的语义化响应
+- 周期性下发 `set_properties` / `get_properties` / `action` / `MIIO_net_change` 等下行指令，覆盖 polling、属性变更上报、网络状态切换等典型链路
+- 顶栏切换按钮一键往返 real ↔ mock，hash 变化时整体 reload，避免跨模式状态残留
+
 ## 快速开始
 
 环境：Node 22+，pnpm / npm 任选。
@@ -67,14 +73,20 @@ Web Serial API 目前仅 Chromium 内核浏览器支持，需要：
 
 ```
 src/
-  App.tsx                  应用入口、状态与布局
+  App.tsx                  应用入口、状态与布局；按 hash 路由分发 real/mock
+  App.module.css           应用层布局样式（顶栏、侧栏、终端区）
   main.tsx                 挂载 + 主题预加载
   index.css                全局样式、CSS 变量（浅/深主题、terminal 专属色）
-  hooks/useSerial.ts       Web Serial 封装：connect/disconnect/read/write
+  hooks/
+    useSerial.ts           Web Serial 封装：connect/disconnect/read/write
+    useMockSerial.ts       Playground 模式：mock 一台 MIoT 模组，零硬件演示完整链路
   data/commands.ts         指令目录 + 分类 + code 状态码
-  utils/translate.ts       日志翻译规则
+  utils/
+    translate.ts           日志翻译规则
+    route.ts               hash 路由：real ↔ #/playground 切换
+  types/web-serial.d.ts    Web Serial API 的 TS 类型补丁
   components/
-    TopBar                 标题、配置、连接控件、主题切换
+    TopBar                 标题、配置、连接控件、主题切换、real/mock 切换
     SidePanel              通用可折叠/可拖拽侧栏容器
     CommandList            指令目录（搜索、分组、图标）
     TemplatePanel          参数模板（enum、预览、发送/填入）
