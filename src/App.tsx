@@ -116,6 +116,12 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
+  // tab 标题前缀，让多 tab 切换时也能区分 playground 与真实模式
+  useEffect(() => {
+    const base = document.title.replace(/^\[Playground\]\s*/, '');
+    document.title = mode === 'mock' ? `[Playground] ${base}` : base;
+  }, [mode]);
+
   useEffect(() => {
     saveJSON(CONFIG_KEY, config);
   }, [config]);
@@ -304,6 +310,29 @@ export default function App() {
         mode={mode}
         onSwitchMode={switchMode}
       />
+
+      {mode === 'mock' && (
+        <div className={styles.playgroundBanner} role="status">
+          <span className={styles.playgroundIcon} aria-hidden>
+            P
+          </span>
+          <span className={styles.playgroundText}>
+            <strong>Playground 演示模式</strong>
+            <span className={styles.playgroundDot} aria-hidden>·</span>
+            <span className={styles.playgroundHint}>
+              当前未连接真实模组，连接与通讯全部由 mock 生成
+            </span>
+          </span>
+          <button
+            type="button"
+            className={styles.playgroundExit}
+            onClick={() => switchMode('real')}
+            title="切换到真实串口模式（需要 Chromium 内核浏览器与硬件模组）"
+          >
+            切换到真实串口 →
+          </button>
+        </div>
+      )}
 
       {mode === 'real' && !isSupported && (
         <div className={styles.warn}>

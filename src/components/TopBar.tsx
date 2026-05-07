@@ -64,19 +64,19 @@ export function TopBar({
             >
               {isPlayground ? '体验模式 · 指令文档' : '在线 Web Serial · 指令文档'}
             </a>
-            <span className={styles.subtitleSep} aria-hidden>·</span>
-            <button
-              type="button"
-              className={styles.modeLink}
-              onClick={() => onSwitchMode(isPlayground ? 'real' : 'mock')}
-              title={
-                isPlayground
-                  ? '切回真实串口（需要 Chromium 内核浏览器与硬件模组）'
-                  : '没有模组？点击进入 Playground，连接和通讯全部使用 mock'
-              }
-            >
-              {isPlayground ? '返回真实串口' : '试用 Playground →'}
-            </button>
+            {!isPlayground && (
+              <>
+                <span className={styles.subtitleSep} aria-hidden>·</span>
+                <button
+                  type="button"
+                  className={styles.modeLink}
+                  onClick={() => onSwitchMode('mock')}
+                  title="没有模组？点击进入 Playground，连接和通讯全部使用 mock"
+                >
+                  试用 Playground →
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>
