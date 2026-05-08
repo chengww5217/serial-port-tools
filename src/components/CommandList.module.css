@@ -300,3 +300,37 @@
 .codeTable td:last-child {
   color: var(--text-muted);
 }
+
+/* ---------- Mobile (≤720px) ---------- */
+@media (max-width: 720px) {
+  .search {
+    padding: 12px 14px;
+  }
+
+  .search input {
+    font-size: 16px;
+    padding: 9px 10px 9px 32px;
+  }
+
+  .item {
+    padding: 9px 12px 9px 36px;
+    margin: 2px 0;
+  }
+
+  .itemName {
+    font-size: 14px;
+  }
+
+  .itemDesc {
+    font-size: 12.5px;
+  }
+
+  .groupHeader {
+    padding: 9px 8px 9px 4px;
+    font-size: 13.5px;
+  }
+
+  .codeBox {
+    padding: 12px 14px;
+  }
+}

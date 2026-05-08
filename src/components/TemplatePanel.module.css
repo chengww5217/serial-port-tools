@@ -445,3 +445,50 @@
   font-size: 12px;
   color: var(--text-faint);
 }
+
+/* ---------- Mobile (≤720px) ---------- */
+@media (max-width: 720px) {
+  .header {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+
+  .back {
+    width: 32px;
+    height: 32px;
+  }
+
+  .title {
+    font-size: 14px;
+  }
+
+  .body {
+    padding: 12px 14px;
+  }
+
+  .paramLabel input,
+  .paramLabel select,
+  .body textarea {
+    font-size: 16px;
+    padding: 8px 10px;
+  }
+
+  .footer {
+    padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .actions {
+    /* 抽屉里宽度有限，主按钮单独一行更显眼，填入按钮在下 */
+    flex-wrap: wrap;
+  }
+
+  .btnPrimary,
+  .btnGhost {
+    padding: 10px 14px;
+    min-height: 40px;
+  }
+
+  .variantItem {
+    padding: 12px 14px;
+  }
+}

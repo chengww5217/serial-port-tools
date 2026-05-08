@@ -194,6 +194,25 @@ export function DownloadIcon(p: IconProps) {
   );
 }
 
+/** 三横线菜单：移动端唤起左侧抽屉 */
+export function MenuIcon(p: IconProps) {
+  return (
+    <Icon {...p} strokeWidth={p.strokeWidth ?? 1.75}>
+      <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" />
+    </Icon>
+  );
+}
+
+/** 齿轮图标：用于唤起额外选项 */
+export function CogIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <circle cx="8" cy="8" r="2.2" />
+      <path d="M8 1.5v1.7M8 12.8v1.7M3.7 3.7l1.2 1.2M11.1 11.1l1.2 1.2M1.5 8h1.7M12.8 8h1.7M3.7 12.3l1.2-1.2M11.1 4.9l1.2-1.2" />
+    </Icon>
+  );
+}
+
 /** 旋转加载圈，用于连接中状态 */
 export function LoaderIcon({ size = 14, strokeWidth = 1.75 }: IconProps) {
   return (

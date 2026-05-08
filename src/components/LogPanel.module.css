@@ -302,3 +302,63 @@
   margin: 2px 0 4px 14px;
   opacity: 0.85;
 }
+
+/* ---------- Mobile (≤720px) ---------- */
+@media (max-width: 720px) {
+  .toolbar {
+    padding: 6px 10px;
+    gap: 8px 10px;
+    font-size: 12px;
+    /* 横向滚动条比折行更紧凑——但更不可发现，所以仍保留 wrap 行为，
+       同时用更小的间距让一行能塞下 3-4 个 toggle */
+  }
+
+  .chk {
+    gap: 4px;
+    /* 加大点击热区，避免误触 */
+    padding: 2px 0;
+    line-height: 1.6;
+  }
+
+  .stat {
+    font-size: 11px;
+    padding: 1px 7px;
+  }
+
+  .spacer {
+    /* 移动端不需要把 toggles 推到一边，紧贴排列即可 */
+    flex: 0 0 8px;
+  }
+
+  .btn {
+    padding: 5px 10px;
+    font-size: 12px;
+    min-height: 28px;
+  }
+
+  .log {
+    padding: 8px 10px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .ts {
+    font-size: 11.5px;
+  }
+
+  .line {
+    gap: 8px;
+  }
+
+  /* 翻译文字过长会撑爆行，让其在移动端换行而不是 ellipsis */
+  .trans {
+    white-space: normal;
+    flex-basis: 100%;
+    margin-left: 22px;
+    margin-top: -2px;
+  }
+
+  .transSep {
+    display: none;
+  }
+}

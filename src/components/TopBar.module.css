@@ -304,3 +304,239 @@
   flex-shrink: 0;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
+
+.menuBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.menuBtn:hover,
+.menuBtn:active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-weak);
+}
+
+/* ---------- Mobile (≤720px) ---------- */
+.topbarMobile {
+  padding: 8px 12px;
+  gap: 8px;
+  /* 始终单行：左侧菜单 + 品牌挤一行，配置 chip 折到下一行 */
+  flex-wrap: wrap;
+}
+
+.topbarMobile .brand {
+  flex: 1 1 auto;
+  gap: 8px;
+}
+
+.topbarMobile .title {
+  font-size: 13.5px;
+}
+
+.topbarMobile .subtitleRow {
+  display: none;
+}
+
+.topbarMobile .modeBadge {
+  font-size: 9.5px;
+  padding: 1px 6px;
+}
+
+.topbarMobile .actions {
+  gap: 6px;
+}
+
+.topbarMobile .configChip {
+  padding: 5px 10px;
+  font-size: 12.5px;
+}
+
+.topbarMobile .connect {
+  padding: 7px 12px;
+  font-size: 12.5px;
+}
+
+.topbarMobile .connectOff {
+  padding: 7px 14px;
+}
+
+/* 已连接时端口名常常很长，移动端给个上限并省略 */
+.topbarMobile .connectOn .connectLabel,
+.topbarMobile .connectBusy .connectLabel {
+  max-width: 30vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Mobile config bottom sheet ---------- */
+.sheetBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 70;
+  opacity: 1;
+  transition: opacity 220ms ease;
+}
+
+:root[data-theme='dark'] .sheetBackdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 71;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  max-height: min(82dvh, 560px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  transform: translateY(0);
+  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sheetHidden {
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(100%);
+}
+
+.sheetBackdrop.sheetHidden {
+  /* backdrop 不需要位移，只淡出 */
+  transform: none;
+}
+
+.sheetHandle {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 4px;
+  cursor: pointer;
+}
+
+.sheetHandle span {
+  display: block;
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-strong);
+}
+
+.sheetHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 16px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sheetTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  flex: 0 0 auto;
+}
+
+.sheetHint {
+  flex: 1 1 auto;
+  font-size: 11.5px;
+  color: var(--text-faint);
+  text-align: right;
+}
+
+.sheetClose {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s, border-color 0.15s;
+}
+
+.sheetClose:hover,
+.sheetClose:active {
+  color: var(--text);
+  background: var(--surface-soft);
+  border-color: var(--border-strong);
+}
+
+.sheetBody {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 14px 16px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sheetBody .field {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.sheetBody .field > span {
+  font-weight: 500;
+  letter-spacing: 0.2px;
+}
+
+.sheetBody .field input,
+.sheetBody .field select {
+  width: 100%;
+  /* iOS 自动缩放兜底 */
+  font-size: 16px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+}
+
+.sheetFooter {
+  flex: 0 0 auto;
+  padding: 10px 16px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.sheetDone {
+  width: 100%;
+  background: var(--accent);
+  color: var(--accent-text);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  padding: 11px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.sheetDone:hover,
+.sheetDone:active {
+  background: var(--accent-hover);
+}

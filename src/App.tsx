@@ -7,6 +7,7 @@ import { TemplatePanel } from './components/TemplatePanel';
 import type { Theme } from './components/ThemeToggle';
 import { TopBar } from './components/TopBar';
 import type { Command } from './data/commands';
+import { useIsMobile } from './hooks/useIsMobile';
 import { useMockSerial } from './hooks/useMockSerial';
 import { useSerial, type SerialConfig } from './hooks/useSerial';
 import { detectMode, switchMode, type AppMode } from './utils/route';
@@ -75,6 +76,9 @@ export default function App() {
   const [history, setHistory] = useState<string[]>(() => loadJSON(HISTORY_KEY, [] as string[]));
   const [selected, setSelected] = useState<Command | null>(null);
   const [toast, setToast] = useState<string>('');
+  const isMobile = useIsMobile();
+  // 移动端用独立 state 控制抽屉，桌面端继续走持久化的 layout.sideCollapsed
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const idRef = useRef(0);
 
   const appendLog = useCallback((entry: Omit<LogEntry, 'id' | 'ts'>) => {
@@ -313,7 +317,7 @@ export default function App() {
   };
 
   return (
-    <div className={styles.app}>
+    <div className={`${styles.app} ${isMobile ? styles.appMobile : ''}`}>
       <TopBar
         config={config}
         setConfig={setConfig}
@@ -326,6 +330,8 @@ export default function App() {
         onThemeChange={setTheme}
         mode={mode}
         onSwitchMode={switchMode}
+        mobile={isMobile}
+        onOpenMenu={() => setDrawerOpen(true)}
       />
 
       {mode === 'mock' && (
@@ -363,10 +369,14 @@ export default function App() {
           title={selected ? '参数模板' : '指令目录'}
           width={layout.sideWidth}
           setWidth={(w) => patchLayout({ sideWidth: w })}
-          collapsed={layout.sideCollapsed}
-          setCollapsed={(v) => patchLayout({ sideCollapsed: v })}
+          collapsed={isMobile ? !drawerOpen : layout.sideCollapsed}
+          setCollapsed={(v) => {
+            if (isMobile) setDrawerOpen(!v);
+            else patchLayout({ sideCollapsed: v });
+          }}
           minWidth={240}
           maxWidth={520}
+          mobile={isMobile}
         >
           <div
             className={styles.listLayer}

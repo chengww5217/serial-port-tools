@@ -12,6 +12,8 @@ type Props = {
   title: string;
   minWidth?: number;
   maxWidth?: number;
+  /** 移动端模式：抽屉式叠加，不占据 flex 空间 */
+  mobile?: boolean;
   children: ReactNode;
 };
 
@@ -26,6 +28,7 @@ export function SidePanel({
   title,
   minWidth = 200,
   maxWidth = 560,
+  mobile = false,
   children,
 }: Props) {
   const startRef = useRef<{ x: number; w: number } | null>(null);
@@ -63,13 +66,45 @@ export function SidePanel({
 
   // 单一外壳 slot 控制宽度过渡；rail 与 panelInner 叠放并以 opacity 交叉淡入淡出，
   // children 始终挂载以保留内部状态（query / 分组展开 / 滚动位置）。
+  // 移动端 (mobile=true) 时切换为「抽屉」模式：slot 不占据 flex 空间，面板浮在内容之上，
+  // 收起时整体退出可见区域；rail/resizer 在移动端均不渲染。
   const slotClass = [
     styles.slot,
     side === 'left' ? styles.slotLeft : styles.slotRight,
+    mobile ? styles.slotMobile : '',
+    mobile && collapsed ? styles.slotMobileClosed : '',
     resizing ? styles.noTransition : '',
   ]
     .filter(Boolean)
     .join(' ');
+
+  if (mobile) {
+    return (
+      <>
+        <div
+          className={`${styles.backdrop} ${collapsed ? styles.backdropHidden : ''}`}
+          onClick={() => setCollapsed(true)}
+          aria-hidden="true"
+        />
+        <div className={slotClass} role="dialog" aria-hidden={collapsed}>
+          <div className={styles.panelInner}>
+            <button
+              className={`${styles.collapseBtn} ${side === 'left' ? styles.collapseBtnLeft : styles.collapseBtnRight}`}
+              onClick={() => setCollapsed(true)}
+              title={`收起${title}`}
+            >
+              {side === 'left' ? (
+                <PanelLeftCloseIcon size={14} />
+              ) : (
+                <PanelRightCloseIcon size={14} />
+              )}
+            </button>
+            {children}
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <div
