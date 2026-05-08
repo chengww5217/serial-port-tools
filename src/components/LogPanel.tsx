@@ -8,6 +8,7 @@ import {
   DownloadIcon,
   InboxIcon,
   InfoIcon,
+  RepeatIcon,
   TrashIcon,
   XIcon,
 } from './Icons';
@@ -45,6 +46,12 @@ type Props = {
   ) => void;
   onClear: () => void;
   onSave: () => void;
+  polling: boolean;
+  onPollingToggle: (v: boolean) => void;
+  pollInterval: number;
+  pollCommand: string;
+  onPollConfigChange: (patch: Partial<{ interval: number; command: string }>) => void;
+  pollDisabled: boolean;
 };
 
 function isPollEntry(e: LogEntry): boolean {
@@ -70,6 +77,12 @@ export function LogPanel({
   onToggle,
   onClear,
   onSave,
+  polling,
+  onPollingToggle,
+  pollInterval,
+  pollCommand,
+  onPollConfigChange,
+  pollDisabled,
 }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [expandedPolls, setExpandedPolls] = useState<Set<number>>(new Set());
@@ -192,6 +205,14 @@ export function LogPanel({
           />
           自动滚动
         </label>
+        <PollControl
+          polling={polling}
+          onPollingToggle={onPollingToggle}
+          pollInterval={pollInterval}
+          pollCommand={pollCommand}
+          onPollConfigChange={onPollConfigChange}
+          disabled={pollDisabled}
+        />
         <span className={styles.spacer} />
         <span className={styles.stat}>
           TX <b>{txCount}</b>
@@ -297,4 +318,97 @@ function formatHex(raw: Uint8Array | undefined, fallback: string) {
     parts.push(bytes[i].toString(16).padStart(2, '0').toUpperCase());
   }
   return parts.join(' ');
+}
+
+type PollControlProps = {
+  polling: boolean;
+  onPollingToggle: (v: boolean) => void;
+  pollInterval: number;
+  pollCommand: string;
+  onPollConfigChange: (patch: Partial<{ interval: number; command: string }>) => void;
+  disabled: boolean;
+};
+
+function PollControl({
+  polling,
+  onPollingToggle,
+  pollInterval,
+  pollCommand,
+  onPollConfigChange,
+  disabled,
+}: PollControlProps) {
+  const [showPopover, setShowPopover] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+        setShowPopover(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, []);
+
+  return (
+    <div ref={wrapRef} className={styles.pollWrap}>
+      <button
+        className={`${styles.pollBtn} ${polling ? styles.pollBtnActive : ''}`}
+        onClick={() => {
+          if (polling) {
+            onPollingToggle(false);
+          } else {
+            setShowPopover((v) => !v);
+          }
+        }}
+        disabled={disabled}
+        title={polling ? `轮询中：每 ${pollInterval}ms 发送 ${pollCommand}（点击停止）` : '自动轮询'}
+      >
+        <RepeatIcon size={12} />
+        <span>{polling ? '停止轮询' : '自动轮询'}</span>
+      </button>
+
+      {showPopover && !polling && (
+        <div className={styles.pollPopover}>
+          <div className={styles.pollSection}>
+            <label className={styles.pollField}>
+              <span>指令</span>
+              <input
+                type="text"
+                value={pollCommand}
+                onChange={(e) => onPollConfigChange({ command: e.target.value })}
+                placeholder="get_down"
+                spellCheck={false}
+              />
+            </label>
+            <label className={styles.pollField}>
+              <span>间隔</span>
+              <div className={styles.pollIntervalRow}>
+                <input
+                  type="number"
+                  value={pollInterval}
+                  onChange={(e) => {
+                    const ms = Math.max(100, Math.round(Number(e.target.value) || 3000));
+                    onPollConfigChange({ interval: ms });
+                  }}
+                  min={100}
+                  step={100}
+                />
+                <span className={styles.pollUnit}>ms</span>
+              </div>
+            </label>
+          </div>
+          <button
+            className={styles.pollStart}
+            onClick={() => {
+              setShowPopover(false);
+              onPollingToggle(true);
+            }}
+          >
+            开始轮询
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }

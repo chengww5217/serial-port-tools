@@ -26,6 +26,7 @@ const HISTORY_KEY = 'spt.history';
 const OPTIONS_KEY = 'spt.options';
 const LAYOUT_KEY = 'spt.layout.v2';
 const THEME_KEY = 'spt.theme';
+const POLL_KEY = 'spt.poll';
 const MAX_LOG = 2000;
 const MAX_HISTORY = 50;
 
@@ -37,6 +38,16 @@ type Layout = {
 const DEFAULT_LAYOUT: Layout = {
   sideWidth: 320,
   sideCollapsed: false,
+};
+
+type PollConfig = {
+  interval: number;
+  command: string;
+};
+
+const DEFAULT_POLL: PollConfig = {
+  interval: 3000,
+  command: 'get_down',
 };
 
 type Options = {
@@ -76,6 +87,8 @@ export default function App() {
   const [history, setHistory] = useState<string[]>(() => loadJSON(HISTORY_KEY, [] as string[]));
   const [selected, setSelected] = useState<Command | null>(null);
   const [toast, setToast] = useState<string>('');
+  const [pollConfig, setPollConfig] = useState<PollConfig>(() => loadJSON(POLL_KEY, DEFAULT_POLL));
+  const [polling, setPolling] = useState(false);
   const isMobile = useIsMobile();
   // 移动端用独立 state 控制抽屉，桌面端继续走持久化的 layout.sideCollapsed
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -155,6 +168,9 @@ export default function App() {
   useEffect(() => {
     saveJSON(LAYOUT_KEY, layout);
   }, [layout]);
+  useEffect(() => {
+    saveJSON(POLL_KEY, pollConfig);
+  }, [pollConfig]);
   useEffect(() => {
     const root = document.documentElement;
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -259,6 +275,20 @@ export default function App() {
     },
     [appendLog, options.appendCR, options.appendLF, status, writeText],
   );
+
+  // 自动轮询：连接断开时自动停止
+  const pollCmdRef = useRef(pollConfig.command);
+  pollCmdRef.current = pollConfig.command;
+  useEffect(() => {
+    if (!polling || status !== 'connected') {
+      if (polling && status !== 'connected') setPolling(false);
+      return;
+    }
+    const id = setInterval(() => {
+      sendCommand(pollCmdRef.current);
+    }, pollConfig.interval);
+    return () => clearInterval(id);
+  }, [polling, pollConfig.interval, sendCommand, status]);
 
   const handleSendFromInput = () => {
     // 输入为空时默认发送 get_down，方便开发者连按回车轮询下行指令
@@ -408,6 +438,12 @@ export default function App() {
             onToggle={toggleLogOpt}
             onClear={handleClearLog}
             onSave={handleSaveLog}
+            polling={polling}
+            onPollingToggle={setPolling}
+            pollInterval={pollConfig.interval}
+            pollCommand={pollConfig.command}
+            onPollConfigChange={(patch: Partial<PollConfig>) => setPollConfig((prev) => ({ ...prev, ...patch }))}
+            pollDisabled={status !== 'connected'}
           />
           <InputArea
             value={inputValue}

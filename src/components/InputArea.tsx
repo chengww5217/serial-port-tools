@@ -328,6 +328,7 @@ export function InputArea({
           </div>
         </div>
       )}
+
     </div>
   );
 }

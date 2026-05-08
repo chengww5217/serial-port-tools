@@ -203,6 +203,16 @@ export function MenuIcon(p: IconProps) {
   );
 }
 
+/** 循环图标：用于自动轮询 */
+export function RepeatIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <path d="M12.5 6.5A4.5 4.5 0 004 5.2M3.5 9.5a4.5 4.5 0 008.5 1.3" />
+      <path d="M12.5 3.5v3h-3M3.5 12.5v-3h3" />
+    </Icon>
+  );
+}
+
 /** 齿轮图标：用于唤起额外选项 */
 export function CogIcon(p: IconProps) {
   return (
