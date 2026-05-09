@@ -181,7 +181,7 @@ export function CommandList({ selectedId, onSelect }: Props) {
   return (
     <aside className={styles.sidebar}>
       <div className={styles.catalogHeader}>
-        <div>
+        <div className={styles.catalogHeading}>
           <div className={styles.kicker}>COMMANDS</div>
           <div className={styles.catalogTitle}>指令目录</div>
         </div>
