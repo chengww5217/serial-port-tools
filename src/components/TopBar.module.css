@@ -584,6 +584,7 @@
 
 .sheetClose {
   flex: 0 0 auto;
+  margin-left: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
