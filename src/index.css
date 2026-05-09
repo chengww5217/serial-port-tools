@@ -61,8 +61,8 @@
   --shadow-lg: 0 18px 48px rgba(17, 24, 39, 0.16), 0 6px 18px rgba(17, 24, 39, 0.08);
 
   /* Typography */
-  --font-sans: Inter, 'SF Pro Text', -apple-system, BlinkMacSystemFont, system-ui,
-    'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-sans: 'MiSans VF', MiSans, Inter, 'SF Pro Text', -apple-system,
+    BlinkMacSystemFont, system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, 'Menlo', 'Consolas', monospace;
 
   font: 14px/1.5 var(--font-sans);
