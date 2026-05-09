@@ -5,7 +5,7 @@
 <h1 align="center">MIoT 串口指令工具</h1>
 
 <p align="center">
-基于 Web Serial API 的 MIoT 模组串口调试工具，浏览器里即可完成接入模组的连接、下发、日志分析。可离线打包成单个 HTML 分发。
+基于 Web Serial API 的 MIoT 模组串口调试工具，浏览器里即可完成接入模组的连接、下发、日志分析。
 </p>
 
 <p align="center">
@@ -51,16 +51,11 @@
 ```bash
 pnpm install          # 安装依赖
 pnpm dev              # 本地开发，默认 http://localhost:5173
-pnpm build            # 生产构建：dist/（含 index.html + assets/） + dist/serial-port-tools.offline.html
-pnpm build:web        # 只跑 Vite 构建，不内联单文件
-pnpm bundle:only      # 只对现有 dist/ 进行内联打包
+pnpm build            # 生产构建：dist/（含 index.html + assets/）
 pnpm lint             # ESLint 检查
 ```
 
-`pnpm build` 默认会同时产出两份：
-
-- `dist/` 完整目录：标准 SPA 部署产物（如 Cloudflare Pages、Vercel、Nginx）
-- `dist/serial-port-tools.offline.html`：JS / CSS / favicon 全部内联（约 275 KB），双击即可离线使用
+`pnpm build` 产出标准 SPA 部署目录，可用于 Cloudflare Pages、Vercel、Nginx 等静态托管环境。
 
 ## 浏览器兼容性
 
@@ -106,8 +101,6 @@ src/
     ThemeToggle            浅/深/跟随系统
     CategoryIcon           8 个分类的 SVG 图标
     Icons / Chevron / Logo 通用 SVG 图标
-scripts/
-  bundle-html.mjs          单文件打包脚本
 public/
   favicon.svg              主图标
 ```

@@ -5,7 +5,7 @@ const PLAYGROUND_HASH = '#/playground';
 /**
  * 全用 hash 路由：
  * - 静态托管（CF Pages 等）无需 SPA fallback 配置即可工作
- * - 离线单文件 HTML 通过 file:// 打开时也能识别
+ * - 生产包与本地开发环境使用同一套路由规则
  */
 export function detectMode(): AppMode {
   if (typeof window === 'undefined') return 'real';
