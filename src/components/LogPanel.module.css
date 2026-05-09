@@ -52,7 +52,7 @@
   background: var(--term-bg);
   border: 1px solid var(--term-border);
   border-radius: 999px;
-  letter-spacing: 0.3px;
+  letter-spacing: 0;
 }
 
 .stat b {
@@ -193,7 +193,7 @@
   color: var(--term-faint);
   font-family: var(--font-sans);
   font-size: 12.5px;
-  letter-spacing: 0.1px;
+  letter-spacing: 0;
   opacity: 0.85;
   flex: 1 1 auto;
   min-width: 0;
@@ -306,60 +306,106 @@
 /* ---------- Mobile (≤720px) ---------- */
 @media (max-width: 720px) {
   .toolbar {
-    padding: 6px 10px;
-    gap: 8px 10px;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
     font-size: 12px;
-    /* 横向滚动条比折行更紧凑——但更不可发现，所以仍保留 wrap 行为，
-       同时用更小的间距让一行能塞下 3-4 个 toggle */
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .toolbar::-webkit-scrollbar {
+    display: none;
   }
 
   .chk {
+    flex: 0 0 auto;
     gap: 4px;
-    /* 加大点击热区，避免误触 */
-    padding: 2px 0;
-    line-height: 1.6;
+    min-height: 32px;
+    padding: 5px 9px;
+    line-height: 1.3;
+    border: 1px solid var(--term-border);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--term-bg) 72%, transparent);
+    white-space: nowrap;
   }
 
   .stat {
+    flex: 0 0 auto;
     font-size: 11px;
-    padding: 1px 7px;
+    min-height: 32px;
+    padding: 4px 8px;
   }
 
   .spacer {
-    /* 移动端不需要把 toggles 推到一边，紧贴排列即可 */
-    flex: 0 0 8px;
+    display: none;
+  }
+
+  .btnGroup {
+    flex: 0 0 auto;
   }
 
   .btn {
-    padding: 5px 10px;
+    flex: 0 0 auto;
+    padding: 6px 10px;
     font-size: 12px;
-    min-height: 28px;
+    min-height: 32px;
+    border-radius: 999px;
   }
 
   .log {
-    padding: 8px 10px;
+    padding: 10px 10px 12px;
     font-size: 13px;
     line-height: 1.6;
+    background:
+      linear-gradient(var(--term-grid) 1px, transparent 1px),
+      var(--term-bg);
+    background-size: 100% 28px;
   }
 
   .ts {
+    grid-column: 1;
     font-size: 11.5px;
   }
 
+  .arrow {
+    grid-column: 2;
+  }
+
+  .text {
+    grid-column: 3;
+  }
+
   .line {
-    gap: 8px;
+    display: grid;
+    grid-template-columns: auto 14px minmax(0, 1fr);
+    align-items: start;
+    gap: 7px;
+    padding: 2px 6px;
   }
 
   /* 翻译文字过长会撑爆行，让其在移动端换行而不是 ellipsis */
   .trans {
+    grid-column: 3;
     white-space: normal;
-    flex-basis: 100%;
-    margin-left: 22px;
+    margin-left: 0;
     margin-top: -2px;
   }
 
   .transSep {
     display: none;
+  }
+
+  .pollLine {
+    gap: 7px;
+    padding: 4px 6px;
+  }
+
+  .pollText {
+    flex: 1 1 auto;
   }
 }
 
@@ -492,4 +538,46 @@
 
 .pollStart:hover {
   background: var(--accent-hover);
+}
+
+@media (max-width: 720px) {
+  .pollWrap {
+    flex: 0 0 auto;
+  }
+
+  .pollBtn {
+    min-height: 32px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .pollPopover {
+    position: fixed;
+    top: 104px;
+    left: 10px;
+    right: 10px;
+    min-width: 0;
+    z-index: 80;
+    padding: 14px;
+    border-radius: var(--radius-lg);
+  }
+
+  .pollField {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .pollField input {
+    font-size: 16px;
+    padding: 9px 10px;
+  }
+
+  .pollStart {
+    min-height: 40px;
+    border-radius: var(--radius);
+    font-size: 14px;
+  }
 }

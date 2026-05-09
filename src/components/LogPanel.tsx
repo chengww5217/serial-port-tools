@@ -247,7 +247,7 @@ export function LogPanel({
               <InboxIcon size={40} strokeWidth={1.25} />
             </div>
             <div>暂无日志</div>
-            <div className={styles.emptyHint}>点击左上角"连接串口"开始</div>
+            <div className={styles.emptyHint}>连接后开始记录通讯日志</div>
           </div>
         ) : (
           blocks.map((b) => {

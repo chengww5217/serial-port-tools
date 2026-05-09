@@ -169,48 +169,63 @@ export function InputArea({
   return (
     <div ref={wrapRef} className={styles.wrap}>
       <div className={styles.row}>
-        <input
-          ref={inputRef}
-          type="text"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          onKeyDown={onKeyDown}
-          placeholder={
-            disabled
-              ? '请先连接串口...'
-              : autoComplete
-                ? '输入指令 · Tab 补全 · Enter 发送（空则发 get_down）'
-                : '输入指令 · Enter 发送（空则发 get_down）'
-          }
-          disabled={disabled}
-          spellCheck={false}
-          autoComplete="off"
-        />
+        <div className={styles.commandBox}>
+          <span className={styles.prompt} aria-hidden="true">
+            &gt;
+          </span>
+          <input
+            ref={inputRef}
+            type="text"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            onKeyDown={onKeyDown}
+            placeholder={
+              disabled
+                ? '请先连接串口...'
+                : autoComplete
+                  ? '输入指令 · Tab 补全 · Enter 发送'
+                  : '输入指令 · Enter 发送'
+            }
+            disabled={disabled}
+            spellCheck={false}
+            autoComplete="off"
+            aria-label="输入串口指令"
+          />
+        </div>
 
         <button
-          className={styles.btnIcon}
+          type="button"
+          className={`${styles.btnIcon} ${styles.btnHistory}`}
           onClick={() => {
             setShowSettings(false);
             setShowHistory((v) => !v);
           }}
           disabled={history.length === 0}
           title="历史指令"
+          aria-label="历史指令"
         >
           <ClockIcon size={15} />
+          <span className={styles.mobileOnly}>历史</span>
         </button>
 
         <button
-          className={`${styles.btnIcon} ${showSettings ? styles.btnIconActive : ''}`}
+          type="button"
+          className={`${styles.btnIcon} ${styles.btnMode} ${
+            showSettings ? styles.btnIconActive : ''
+          }`}
           onClick={() => {
             setShowHistory(false);
             setShowSettings((v) => !v);
           }}
           title={`结束符：${modeLabel}`}
+          aria-label={`结束符：${modeLabel}`}
         >
+          <span className={styles.mobileOnly}>结束符</span>
           <span className={styles.mode}>{modeLabel}</span>
         </button>
 
         <button
+          type="button"
           className={styles.btnSend}
           onClick={() => {
             onSend();
