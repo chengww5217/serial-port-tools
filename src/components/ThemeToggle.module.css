@@ -43,3 +43,14 @@
   justify-content: center;
   line-height: 1;
 }
+
+@media (max-width: 720px) {
+  .group {
+    padding: 2px;
+  }
+
+  .btn {
+    width: 25px;
+    height: 26px;
+  }
+}

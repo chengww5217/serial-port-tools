@@ -139,7 +139,9 @@ export function TopBar({
       )}
 
       <div className={styles.actions}>
-        <ThemeToggle theme={theme} onChange={onThemeChange} />
+        <div className={styles.themeSlot}>
+          <ThemeToggle theme={theme} onChange={onThemeChange} />
+        </div>
 
         {status === 'connected' ? (
           <button

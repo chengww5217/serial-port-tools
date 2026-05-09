@@ -1,68 +1,69 @@
 :root {
   /* Surfaces */
-  --bg: #fafaf7;
+  --bg: #eef3f8;
   --surface: #ffffff;
-  --surface-soft: #f5f5f1;
-  --surface-hover: #f0f0eb;
+  --surface-soft: #f7f9fc;
+  --surface-hover: #eef4fb;
 
   /* Borders */
-  --border: #e8e8e3;
-  --border-strong: #d8d8d2;
+  --border: #dce5ee;
+  --border-strong: #c4d0dd;
 
   /* Text */
-  --text: #0a0a0a;
-  --text-muted: #6b6b6b;
-  --text-faint: #a3a39e;
+  --text: #162033;
+  --text-muted: #617089;
+  --text-faint: #94a3b8;
 
-  /* Accent — bright royal blue */
+  /* Accent */
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
-  --accent-weak: #eef2ff;
+  --accent-weak: #eaf2ff;
   --accent-text: #ffffff;
 
   /* Status */
-  --ok: #047857;
-  --ok-weak: #ecfdf5;
-  --warn: #b45309;
-  --warn-weak: #fef3c7;
-  --danger: #b91c1c;
-  --danger-weak: #fef2f2;
+  --ok: #059669;
+  --ok-weak: #e7f8ef;
+  --warn: #b7791f;
+  --warn-weak: #fff6df;
+  --danger: #dc2626;
+  --danger-weak: #fff1f2;
 
-  /* Terminal region — light theme defaults */
-  --term-bg: #ffffff;
-  --term-surface: #fafaf7;
-  --term-border: #e8e8e3;
-  --term-border-strong: #d8d8d2;
-  --term-text: #0a0a0a;
-  --term-muted: #6b6b6b;
-  --term-faint: #a3a39e;
-  --term-accent: #1d4ed8;
+  /* Terminal region */
+  --term-bg: #fbfdff;
+  --term-surface: #ffffff;
+  --term-border: #dce5ee;
+  --term-border-strong: #b8c8d8;
+  --term-text: #172033;
+  --term-muted: #617089;
+  --term-faint: #94a3b8;
+  --term-accent: #059669;
+  --term-grid: rgba(15, 23, 42, 0.055);
 
-  /* Log direction colors — light */
+  /* Log direction colors */
   --log-tx-arrow: #d97706;
   --log-tx-text: #92400e;
   --log-rx-arrow: #059669;
-  --log-rx-text: #065f46;
+  --log-rx-text: #047857;
   --log-info-arrow: #2563eb;
-  --log-info-text: #1e40af;
+  --log-info-text: #1d4ed8;
   --log-err-arrow: #dc2626;
-  --log-err-text: #991b1b;
-  --log-hover: rgba(10, 10, 10, 0.04);
+  --log-err-text: #b91c1c;
+  --log-hover: rgba(15, 23, 42, 0.045);
 
   /* Radius */
   --radius-sm: 4px;
   --radius: 6px;
-  --radius-lg: 10px;
+  --radius-lg: 8px;
 
-  /* Shadows — very subtle */
-  --shadow-sm: 0 1px 2px rgba(15, 17, 21, 0.04);
-  --shadow: 0 2px 8px rgba(15, 17, 21, 0.05), 0 1px 2px rgba(15, 17, 21, 0.03);
-  --shadow-lg: 0 12px 32px rgba(15, 17, 21, 0.08), 0 4px 8px rgba(15, 17, 21, 0.04);
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.06);
+  --shadow: 0 8px 24px rgba(17, 24, 39, 0.08), 0 1px 2px rgba(17, 24, 39, 0.04);
+  --shadow-lg: 0 18px 48px rgba(17, 24, 39, 0.16), 0 6px 18px rgba(17, 24, 39, 0.08);
 
   /* Typography */
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'SF Pro Text', system-ui,
+  --font-sans: Inter, 'SF Pro Text', -apple-system, BlinkMacSystemFont, system-ui,
     'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-mono: 'SF Mono', 'JetBrains Mono', 'Menlo', 'Consolas', monospace;
+  --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, 'Menlo', 'Consolas', monospace;
 
   font: 14px/1.5 var(--font-sans);
   color-scheme: light;
@@ -81,59 +82,60 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  /* Surfaces — softer "dimmed" base, clearly lifted panels for visible separation */
-  --bg: #1d1d24;
-  --surface: #282831;
-  --surface-soft: #33333d;
-  --surface-hover: #3e3e4a;
+  /* Surfaces */
+  --bg: #0b1020;
+  --surface: #111827;
+  --surface-soft: #182236;
+  --surface-hover: #202c42;
 
-  /* Borders — readable on lifted surfaces */
-  --border: #41414f;
-  --border-strong: #595970;
+  /* Borders */
+  --border: #263246;
+  --border-strong: #3a4a63;
 
-  /* Text — restored legibility (faint hits AA on bg, muted is well over AA) */
-  --text: #f0f0f3;
-  --text-muted: #b4b4be;
-  --text-faint: #82828d;
+  /* Text */
+  --text: #edf5ff;
+  --text-muted: #aab8ca;
+  --text-faint: #77869b;
 
-  /* Accent — brighter sky blue, balanced against both dark bg and white text */
-  --accent: #6c95ff;
-  --accent-hover: #8aafff;
-  --accent-weak: rgba(108, 149, 255, 0.18);
+  /* Accent */
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --accent-weak: rgba(56, 189, 248, 0.18);
   --accent-text: #ffffff;
 
-  /* Status — vivid enough to read on dark, paired weak fills are visible */
-  --ok: #4ade80;
-  --ok-weak: rgba(74, 222, 128, 0.16);
+  /* Status */
+  --ok: #34d399;
+  --ok-weak: rgba(52, 211, 153, 0.16);
   --warn: #fbbf24;
   --warn-weak: rgba(251, 191, 36, 0.15);
   --danger: #fb7185;
   --danger-weak: rgba(251, 113, 133, 0.18);
 
-  /* Terminal region — slightly deeper than main, like a recessed well */
-  --term-bg: #16161b;
-  --term-surface: #1d1d24;
-  --term-border: #30303a;
-  --term-border-strong: #46465a;
-  --term-text: #ececef;
-  --term-muted: #a4a4ae;
-  --term-faint: #75757f;
-  --term-accent: #8eb1ff;
+  /* Terminal region */
+  --term-bg: #050a12;
+  --term-surface: #08111d;
+  --term-border: #172338;
+  --term-border-strong: #263852;
+  --term-text: #d8e2f0;
+  --term-muted: #8ea1b8;
+  --term-faint: #5f7188;
+  --term-accent: #34d399;
+  --term-grid: rgba(148, 163, 184, 0.045);
 
-  /* Log direction colors — four distinct hues, brighter for dark bg */
+  /* Log direction colors */
   --log-tx-arrow: #fbbf24;
   --log-tx-text: #fde68a;
-  --log-rx-arrow: #4ade80;
+  --log-rx-arrow: #34d399;
   --log-rx-text: #bbf7d0;
-  --log-info-arrow: #8eb1ff;
-  --log-info-text: #c2d3ff;
+  --log-info-arrow: #60a5fa;
+  --log-info-text: #bfdbfe;
   --log-err-arrow: #fb7185;
   --log-err-text: #fecdd3;
-  --log-hover: rgba(255, 255, 255, 0.06);
+  --log-hover: rgba(148, 163, 184, 0.08);
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-  --shadow: 0 2px 10px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6), 0 4px 10px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.38), 0 1px 3px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 22px 56px rgba(0, 0, 0, 0.5), 0 8px 20px rgba(0, 0, 0, 0.34);
 }
 
 /* 主题切换用 View Transitions API 做整屏交叉淡入，兼顾文字与背景同时过渡 */
@@ -163,6 +165,7 @@
 *::before,
 *::after {
   box-sizing: border-box;
+  letter-spacing: 0;
 }
 
 body {
@@ -194,6 +197,27 @@ button {
 ::selection {
   background: var(--accent-weak);
   color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
 }
 
 @keyframes spin {

@@ -20,6 +20,11 @@ export function CommandList({ selectedId, onSelect }: Props) {
   const [query, setQuery] = useState('');
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
 
+  const catalogTotal = useMemo(
+    () => COMMANDS.filter((c) => !c.hiddenInCatalog).length,
+    [],
+  );
+
   const grouped = useMemo(() => {
     const q = query.trim().toLowerCase();
     const visible = COMMANDS.filter((c) => !c.hiddenInCatalog);
@@ -42,6 +47,11 @@ export function CommandList({ selectedId, onSelect }: Props) {
     return map;
   }, [query]);
 
+  const visibleTotal = useMemo(
+    () => Array.from(grouped.values()).reduce((sum, items) => sum + items.length, 0),
+    [grouped],
+  );
+
   const toggle = (cat: string) => {
     setCollapsed((prev) => {
       const next = new Set(prev);
@@ -53,6 +63,17 @@ export function CommandList({ selectedId, onSelect }: Props) {
 
   return (
     <aside className={styles.sidebar}>
+      <div className={styles.catalogHeader}>
+        <div>
+          <div className={styles.kicker}>COMMANDS</div>
+          <div className={styles.catalogTitle}>指令目录</div>
+        </div>
+        <div className={styles.catalogCount}>
+          {visibleTotal}
+          <span>/ {catalogTotal}</span>
+        </div>
+      </div>
+
       <div className={styles.search}>
         <span className={styles.searchIcon}>
           <SearchIcon size={14} />
@@ -61,7 +82,8 @@ export function CommandList({ selectedId, onSelect }: Props) {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="搜索指令"
+          placeholder="搜索名称 / 语法 / 说明"
+          aria-label="搜索指令"
         />
       </div>
 

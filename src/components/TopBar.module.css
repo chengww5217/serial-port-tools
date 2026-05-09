@@ -2,19 +2,22 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 10px 18px;
-  background: var(--surface);
+  gap: 14px;
+  padding: 12px 18px;
+  background: color-mix(in srgb, var(--surface) 94%, var(--bg));
   color: var(--text);
   border-bottom: 1px solid var(--border);
-  flex-wrap: wrap;
+  box-shadow: var(--shadow-sm);
+  flex-wrap: nowrap;
+  min-height: 64px;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   min-width: 0;
+  flex: 0 1 auto;
 }
 
 .brandText {
@@ -37,11 +40,11 @@
 }
 
 .title {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
   line-height: 1.2;
   color: var(--text);
-  letter-spacing: -0.1px;
+  letter-spacing: 0;
 }
 
 .modeBadge {
@@ -50,7 +53,7 @@
   padding: 1px 7px;
   font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.4px;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--accent);
   background: var(--accent-weak);
@@ -67,7 +70,7 @@
   font-size: 12px;
   line-height: 1.2;
   color: var(--text-faint);
-  letter-spacing: 0.3px;
+  letter-spacing: 0;
   text-transform: uppercase;
 }
 
@@ -94,7 +97,7 @@
   border: none;
   padding: 0;
   font: inherit;
-  letter-spacing: inherit;
+  letter-spacing: 0;
   text-transform: inherit;
   color: var(--text-faint);
   cursor: pointer;
@@ -112,6 +115,9 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-width: 280px;
 }
 
 .field {
@@ -120,6 +126,7 @@
   gap: 6px;
   font-size: 13px;
   color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .field input,
@@ -127,12 +134,12 @@
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 5px 8px;
+  border-radius: var(--radius);
+  padding: 6px 9px;
   font-size: 13px;
   font-family: var(--font-mono);
   outline: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
 }
 
 .field input:focus,
@@ -156,6 +163,12 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  flex: 0 0 auto;
+}
+
+.themeSlot {
+  display: inline-flex;
+  align-items: center;
 }
 
 .configChip {
@@ -166,17 +179,18 @@
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 999px;
-  padding: 5px 12px;
+  padding: 6px 12px;
   font-size: 13px;
   font-family: var(--font-mono);
-  letter-spacing: 0.2px;
+  letter-spacing: 0;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
 }
 
 .configChip:hover {
   border-color: var(--border-strong);
   background: var(--surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .chevDown {
@@ -189,8 +203,8 @@
   background: transparent;
   color: var(--text-muted);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 5px 10px;
+  border-radius: var(--radius);
+  padding: 6px 10px;
   font-size: 13px;
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s, background 0.15s;
@@ -209,13 +223,14 @@
   gap: 8px;
   padding: 6px 14px;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 700;
   font-family: inherit;
-  letter-spacing: 0.1px;
+  letter-spacing: 0;
   border-radius: 999px;
   border: 1px solid transparent;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s, color 0.15s;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s, color 0.15s,
+    transform 0.15s;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
 }
@@ -230,16 +245,17 @@
 
 /* 未连接：满屏蓝色 CTA，开发者一眼知道点这里就连接 */
 .connectOff {
-  background: var(--accent);
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 72%, var(--term-accent)));
   color: var(--accent-text);
   padding: 6px 16px;
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 .connectOff:hover:not(:disabled) {
-  background: var(--accent-hover);
+  background: linear-gradient(135deg, var(--accent-hover), color-mix(in srgb, var(--accent-hover) 72%, var(--term-accent)));
   box-shadow: 0 0 0 3px var(--accent-weak),
     0 1px 2px color-mix(in srgb, var(--accent) 28%, transparent);
+  transform: translateY(-1px);
 }
 
 .connectOff:disabled {
@@ -315,7 +331,7 @@
   background: transparent;
   color: var(--text-muted);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   cursor: pointer;
   flex-shrink: 0;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
@@ -330,19 +346,27 @@
 
 /* ---------- Mobile (≤720px) ---------- */
 .topbarMobile {
-  padding: 8px 12px;
-  gap: 8px;
-  /* 始终单行：左侧菜单 + 品牌挤一行，配置 chip 折到下一行 */
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 8px 10px 9px;
+  gap: 7px 8px;
+  min-height: 0;
 }
 
 .topbarMobile .brand {
-  flex: 1 1 auto;
+  grid-column: 1;
+  grid-row: 1;
   gap: 8px;
+  min-width: 0;
 }
 
 .topbarMobile .title {
   font-size: 13.5px;
+  max-width: 42vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .topbarMobile .subtitleRow {
@@ -350,22 +374,43 @@
 }
 
 .topbarMobile .modeBadge {
-  font-size: 9.5px;
-  padding: 1px 6px;
+  display: none;
 }
 
 .topbarMobile .actions {
-  gap: 6px;
+  display: contents;
+}
+
+.topbarMobile .themeSlot {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
 }
 
 .topbarMobile .configChip {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: stretch;
+  justify-content: center;
+  min-height: 32px;
   padding: 5px 10px;
   font-size: 12.5px;
+  overflow: hidden;
+}
+
+.topbarMobile .configChip span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .topbarMobile .connect {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
   padding: 7px 12px;
   font-size: 12.5px;
+  min-height: 36px;
 }
 
 .topbarMobile .connectOff {
@@ -375,10 +420,21 @@
 /* 已连接时端口名常常很长，移动端给个上限并省略 */
 .topbarMobile .connectOn .connectLabel,
 .topbarMobile .connectBusy .connectLabel {
-  max-width: 30vw;
+  max-width: 34vw;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+@media (max-width: 380px) {
+  .topbarMobile .title {
+    max-width: 34vw;
+  }
+
+  .topbarMobile .connect {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
 }
 
 /* ---------- Mobile config bottom sheet ---------- */
@@ -503,7 +559,7 @@
 
 .sheetBody .field > span {
   font-weight: 500;
-  letter-spacing: 0.2px;
+  letter-spacing: 0;
 }
 
 .sheetBody .field input,
@@ -531,7 +587,7 @@
   padding: 11px 16px;
   font-size: 14px;
   font-weight: 500;
-  letter-spacing: 0.2px;
+  letter-spacing: 0;
   cursor: pointer;
   transition: background 0.15s, box-shadow 0.15s;
 }
