@@ -139,6 +139,82 @@ export function InboxIcon(p: IconProps) {
   );
 }
 
+/** 空日志态：终端窗口 + 串口数据链路，避免大尺寸缩放后发虚 */
+export function SerialLogIcon({ size = 56, strokeWidth = 2 }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 56 56"
+      fill="none"
+      aria-hidden="true"
+      style={{ display: 'block' }}
+    >
+      <rect
+        x="7.5"
+        y="9.5"
+        width="35"
+        height="27"
+        rx="6.5"
+        fill="var(--empty-icon-panel)"
+        stroke="var(--empty-icon-stroke)"
+        strokeWidth={strokeWidth}
+      />
+      <path
+        d="M15 18.5h19M15 32.5h18"
+        stroke="var(--empty-icon-muted)"
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+      />
+      <path
+        d="M15.5 25l4 3-4 3"
+        stroke="var(--empty-icon-accent)"
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M24 28h9"
+        stroke="var(--empty-icon-text)"
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+      />
+      <path
+        d="M42.5 20.5h2a4 4 0 014 4v5a4 4 0 01-4 4h-3"
+        stroke="var(--empty-icon-link)"
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+      />
+      <circle
+        cx="40.5"
+        cy="33.5"
+        r="4.5"
+        fill="var(--empty-icon-node-bg)"
+        stroke="var(--empty-icon-node)"
+        strokeWidth={strokeWidth}
+      />
+      <path
+        d="M38.6 33.5h3.8M40.5 31.6v3.8"
+        stroke="var(--empty-icon-node)"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M19 43.5h18"
+        stroke="var(--empty-icon-muted)"
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+      />
+      <path
+        d="M25 36.5v7"
+        stroke="var(--empty-icon-muted)"
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 /** 左侧面板折叠按钮：panel 边框 + 分隔线 + 指向左的箭头 */
 export function PanelLeftCloseIcon(p: IconProps) {
   return (

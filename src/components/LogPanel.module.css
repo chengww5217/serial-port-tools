@@ -12,6 +12,7 @@
   align-items: center;
   gap: 14px;
   padding: 8px 14px;
+  padding-left: var(--log-toolbar-leading-space, 14px);
   background: var(--term-surface);
   border-bottom: 1px solid var(--term-border);
   color: var(--term-muted);
@@ -127,20 +128,40 @@
   align-items: center;
   justify-content: center;
   height: 100%;
-  color: var(--term-faint);
-  gap: 10px;
+  color: var(--term-muted);
+  gap: 8px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .emptyIcon {
-  opacity: 0.3;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 2px;
+  color: var(--term-accent);
+  --empty-icon-panel: color-mix(in srgb, var(--term-accent) 8%, var(--term-surface));
+  --empty-icon-stroke: color-mix(in srgb, var(--term-accent) 62%, var(--term-border-strong));
+  --empty-icon-muted: color-mix(in srgb, var(--term-muted) 58%, transparent);
+  --empty-icon-text: color-mix(in srgb, var(--term-text) 72%, var(--term-accent));
+  --empty-icon-accent: var(--term-accent);
+  --empty-icon-link: color-mix(in srgb, var(--accent) 70%, var(--term-muted));
+  --empty-icon-node: var(--accent);
+  --empty-icon-node-bg: color-mix(in srgb, var(--accent) 12%, var(--term-surface));
+}
+
+.emptyIcon svg {
+  overflow: visible;
 }
 
 .emptyHint {
   font-size: 12.5px;
-  color: var(--term-faint);
+  color: var(--term-muted);
+  font-weight: 400;
+  opacity: 0.76;
 }
 
 .line {
@@ -360,6 +381,11 @@
     padding: 10px 10px 12px;
     font-size: 13px;
     line-height: 1.6;
+  }
+
+  .emptyIcon {
+    width: 62px;
+    height: 62px;
   }
 
   .logWithGrid {

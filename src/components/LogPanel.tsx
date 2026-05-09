@@ -6,9 +6,9 @@ import {
   ArrowRightLongIcon,
   ArrowUpIcon,
   DownloadIcon,
-  InboxIcon,
   InfoIcon,
   RepeatIcon,
+  SerialLogIcon,
   TrashIcon,
   XIcon,
 } from './Icons';
@@ -247,7 +247,7 @@ export function LogPanel({
         {entries.length === 0 ? (
           <div className={styles.empty}>
             <div className={styles.emptyIcon}>
-              <InboxIcon size={40} strokeWidth={1.25} />
+              <SerialLogIcon size={58} strokeWidth={2.1} />
             </div>
             <div>暂无日志</div>
             <div className={styles.emptyHint}>连接后开始记录通讯日志</div>
