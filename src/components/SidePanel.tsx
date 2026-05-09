@@ -86,9 +86,16 @@ export function SidePanel({
           onClick={() => setCollapsed(true)}
           aria-hidden="true"
         />
-        <div className={slotClass} role="dialog" aria-hidden={collapsed}>
+        <div
+          className={slotClass}
+          role="dialog"
+          aria-modal="true"
+          aria-label={title}
+          aria-hidden={collapsed}
+        >
           <div className={styles.panelInner}>
             <button
+              type="button"
               className={`${styles.collapseBtn} ${side === 'left' ? styles.collapseBtnLeft : styles.collapseBtnRight}`}
               onClick={() => setCollapsed(true)}
               title={`收起${title}`}
