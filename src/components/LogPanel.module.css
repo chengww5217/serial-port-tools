@@ -38,6 +38,10 @@
   accent-color: var(--term-accent);
 }
 
+:root[data-theme='dark'] .chk input {
+  accent-color: #0d9488;
+}
+
 .spacer {
   flex: 1;
 }

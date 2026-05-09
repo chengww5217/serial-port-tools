@@ -262,6 +262,18 @@
   transform: translateY(-1px);
 }
 
+:root[data-theme='dark'] .connectOff {
+  background: linear-gradient(135deg, #2563eb, #0e7490);
+  border-color: rgba(125, 211, 252, 0.24);
+  box-shadow: 0 8px 18px rgba(14, 165, 233, 0.16);
+}
+
+:root[data-theme='dark'] .connectOff:hover:not(:disabled) {
+  background: linear-gradient(135deg, #2f6fed, #0f829c);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14),
+    0 1px 2px rgba(14, 165, 233, 0.2);
+}
+
 .connectOff:disabled {
   background: var(--surface-soft);
   color: var(--text-faint);

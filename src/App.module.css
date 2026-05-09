@@ -96,6 +96,28 @@
   transform: translateY(-1px);
 }
 
+:root[data-theme='dark'] .playgroundBanner {
+  background: color-mix(in srgb, #0e7490 22%, var(--surface));
+  color: #93c5fd;
+  border-bottom-color: rgba(125, 211, 252, 0.16);
+}
+
+:root[data-theme='dark'] .playgroundIcon {
+  background: linear-gradient(135deg, #2563eb, #0e7490);
+}
+
+:root[data-theme='dark'] .playgroundExit {
+  color: #93c5fd;
+  background: rgba(14, 116, 144, 0.14);
+  border-color: rgba(125, 211, 252, 0.24);
+}
+
+:root[data-theme='dark'] .playgroundExit:hover {
+  color: var(--accent-text);
+  background: linear-gradient(135deg, #2563eb, #0e7490);
+  border-color: rgba(125, 211, 252, 0.32);
+}
+
 .layout {
   display: flex;
   flex: 1;
