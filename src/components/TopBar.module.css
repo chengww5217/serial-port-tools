@@ -329,23 +329,29 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   padding: 0;
-  background: transparent;
+  background: color-mix(in srgb, var(--surface-soft) 56%, transparent);
   color: var(--text-muted);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid transparent;
+  border-radius: 11px;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition: background 0.15s, color 0.15s, border-color 0.15s,
+    transform 0.15s, box-shadow 0.15s;
 }
 
 .menuBtn:hover,
 .menuBtn:active {
   color: var(--accent);
-  border-color: var(--accent);
-  background: var(--accent-weak);
+  border-color: color-mix(in srgb, var(--accent) 22%, var(--border));
+  background: color-mix(in srgb, var(--accent-weak) 68%, var(--surface));
+  box-shadow: var(--shadow-sm);
+}
+
+.menuBtn:active {
+  transform: translateY(1px);
 }
 
 @media (max-width: 900px) and (min-width: 721px) {
@@ -394,8 +400,16 @@
 .topbarMobile .brand {
   grid-column: 1;
   grid-row: 1;
-  gap: 8px;
+  gap: 7px;
   min-width: 0;
+}
+
+.topbarMobile .menuBtn {
+  width: 32px;
+  height: 32px;
+  margin-right: -1px;
+  background: transparent;
+  color: var(--text-faint);
 }
 
 .topbarMobile .title {

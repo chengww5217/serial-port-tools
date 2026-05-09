@@ -407,6 +407,7 @@ export default function App() {
           minWidth={240}
           maxWidth={520}
           mobile={isMobile}
+          collapsedRail={false}
         >
           <div
             className={styles.listLayer}
@@ -424,7 +425,11 @@ export default function App() {
           )}
         </SidePanel>
 
-        <div className={styles.center}>
+        <div
+          className={`${styles.center} ${
+            !isMobile && layout.sideCollapsed ? styles.centerWithPanelToggle : ''
+          }`}
+        >
           <LogPanel
             entries={log}
             showTimestamp={options.showTimestamp}

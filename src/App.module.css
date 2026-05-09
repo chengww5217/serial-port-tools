@@ -117,6 +117,10 @@
   box-shadow: var(--shadow);
 }
 
+.centerWithPanelToggle {
+  --log-toolbar-leading-space: 48px;
+}
+
 .listLayer {
   flex: 1;
   min-height: 0;

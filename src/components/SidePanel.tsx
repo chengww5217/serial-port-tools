@@ -14,6 +14,8 @@ type Props = {
   maxWidth?: number;
   /** 移动端模式：抽屉式叠加，不占据 flex 空间 */
   mobile?: boolean;
+  /** 桌面端收起时是否保留侧边 rail；外部有展开入口时可关闭 */
+  collapsedRail?: boolean;
   children: ReactNode;
 };
 
@@ -29,6 +31,7 @@ export function SidePanel({
   minWidth = 200,
   maxWidth = 560,
   mobile = false,
+  collapsedRail = true,
   children,
 }: Props) {
   const startRef = useRef<{ x: number; w: number } | null>(null);
@@ -71,6 +74,8 @@ export function SidePanel({
   const slotClass = [
     styles.slot,
     side === 'left' ? styles.slotLeft : styles.slotRight,
+    !mobile && collapsed && collapsedRail ? styles.slotCollapsed : '',
+    !mobile && collapsed && !collapsedRail ? styles.slotCollapsedEmpty : '',
     mobile ? styles.slotMobile : '',
     mobile && collapsed ? styles.slotMobileClosed : '',
     resizing ? styles.noTransition : '',
@@ -116,22 +121,62 @@ export function SidePanel({
   return (
     <div
       className={slotClass}
-      style={{ width: collapsed ? RAIL_WIDTH : width }}
+      style={{ width: collapsed ? (collapsedRail ? RAIL_WIDTH : 0) : width }}
     >
-      <div
-        className={styles.rail}
-        onClick={() => collapsed && setCollapsed(false)}
-        title={`展开${title}`}
-        style={{
-          opacity: collapsed ? 1 : 0,
-          pointerEvents: collapsed ? 'auto' : 'none',
-        }}
-      >
-        <span className={styles.chev}>
-          <Chevron dir={side === 'left' ? 'right' : 'left'} size={12} />
-        </span>
-        <span className={styles.railTitle}>{title}</span>
-      </div>
+      {(!collapsed || !collapsedRail) && (
+        <button
+          type="button"
+          className={[
+            styles.edgeToggle,
+            side === 'left' ? styles.edgeToggleLeft : styles.edgeToggleRight,
+            collapsed ? styles.edgeToggleCollapsed : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          onClick={() => setCollapsed(!collapsed)}
+          title={`${collapsed ? '展开' : '收起'}${title}`}
+          aria-label={`${collapsed ? '展开' : '收起'}${title}`}
+        >
+          <Chevron
+            dir={
+              side === 'left'
+                ? collapsed
+                  ? 'right'
+                  : 'left'
+                : collapsed
+                  ? 'left'
+                  : 'right'
+            }
+            size={12}
+          />
+        </button>
+      )}
+      {collapsedRail && (
+        <div
+          className={styles.rail}
+          onClick={() => collapsed && setCollapsed(false)}
+          onKeyDown={(e) => {
+            if (!collapsed) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setCollapsed(false);
+            }
+          }}
+          role="button"
+          tabIndex={collapsed ? 0 : -1}
+          aria-label={`展开${title}`}
+          title={`展开${title}`}
+          style={{
+            opacity: collapsed ? 1 : 0,
+            pointerEvents: collapsed ? 'auto' : 'none',
+          }}
+        >
+          <span className={styles.chev}>
+            <Chevron dir={side === 'left' ? 'right' : 'left'} size={12} />
+          </span>
+          <span className={styles.railTitle}>{title}</span>
+        </div>
+      )}
       <div
         className={styles.panelInner}
         style={{
@@ -139,17 +184,6 @@ export function SidePanel({
           pointerEvents: collapsed ? 'none' : 'auto',
         }}
       >
-        <button
-          className={`${styles.collapseBtn} ${side === 'left' ? styles.collapseBtnLeft : styles.collapseBtnRight}`}
-          onClick={() => setCollapsed(true)}
-          title={`收起${title}`}
-        >
-          {side === 'left' ? (
-            <PanelLeftCloseIcon size={14} />
-          ) : (
-            <PanelRightCloseIcon size={14} />
-          )}
-        </button>
         {children}
       </div>
       {!collapsed && (

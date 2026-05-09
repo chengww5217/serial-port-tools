@@ -59,7 +59,7 @@ export function TopBar({
             title="打开指令目录"
             aria-label="打开指令目录"
           >
-            <MenuIcon size={18} />
+            <MenuIcon size={17} />
           </button>
         )}
         <Logo size={mobile ? 26 : 30} />

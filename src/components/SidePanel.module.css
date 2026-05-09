@@ -6,7 +6,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
-  overflow: hidden;
+  overflow: visible;
   transition: width 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -20,6 +20,27 @@
 
 .slotRight {
   border-left-color: var(--border);
+}
+
+.slotCollapsed {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.slotCollapsedEmpty {
+  width: 0;
+  margin-right: -10px;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.slotCollapsedEmpty.slotRight {
+  margin-right: 0;
+  margin-left: -10px;
 }
 
 .rail {
@@ -43,6 +64,31 @@
   color: var(--text);
 }
 
+.slotCollapsed .rail {
+  inset: 12px auto auto 3px;
+  width: 28px;
+  height: 38px;
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--surface) 92%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--border) 84%, transparent);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+  overflow: visible;
+  transition: background 0.15s, border-color 0.15s, color 0.15s,
+    box-shadow 0.15s, transform 0.15s;
+}
+
+.slotCollapsed .rail:hover {
+  color: var(--accent);
+  background: var(--surface);
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--border));
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+  transform: translateX(1px);
+}
+
 .panelInner {
   position: absolute;
   inset: 0;
@@ -50,6 +96,7 @@
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
+  border-radius: inherit;
   transition: opacity 180ms ease;
 }
 
@@ -60,6 +107,14 @@
   color: var(--text-faint);
 }
 
+.slotCollapsed .chev {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  color: var(--accent);
+  background: transparent;
+}
+
 .railTitle {
   writing-mode: vertical-rl;
   text-orientation: mixed;
@@ -67,6 +122,87 @@
   color: var(--text-muted);
   letter-spacing: 0;
   font-weight: 500;
+}
+
+.slotCollapsed .railTitle {
+  color: inherit;
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: horizontal-tb;
+  text-orientation: mixed;
+  white-space: nowrap;
+  padding: 5px 9px;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--border) 84%, transparent);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-4px, -50%);
+  transition: opacity 0.15s, transform 0.15s;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.slotCollapsed .rail:hover .railTitle,
+.slotCollapsed .rail:focus-visible .railTitle {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+.edgeToggle {
+  position: absolute;
+  top: 11px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--surface) 92%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--border) 86%, transparent);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s,
+    box-shadow 0.15s, transform 0.15s;
+}
+
+.edgeToggle:hover,
+.edgeToggle:focus-visible {
+  color: var(--accent);
+  background: var(--surface);
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--border));
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
+}
+
+.edgeToggle:active {
+  transform: translateY(1px);
+}
+
+.edgeToggleLeft {
+  right: -12px;
+}
+
+.edgeToggleRight {
+  left: -12px;
+}
+
+.edgeToggleCollapsed.edgeToggleLeft {
+  left: 2px;
+  right: auto;
+}
+
+.edgeToggleCollapsed.edgeToggleRight {
+  right: 2px;
+  left: auto;
 }
 
 .collapseBtn {
