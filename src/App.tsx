@@ -373,7 +373,7 @@ export default function App() {
             <strong>Playground 演示模式</strong>
             <span className={styles.playgroundDot} aria-hidden>·</span>
             <span className={styles.playgroundHint}>
-              当前未连接真实模组，连接与通讯全部由 mock 生成
+              未连接真实模组，连接与通讯由 mock 生成
             </span>
           </span>
           <button

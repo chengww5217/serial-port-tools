@@ -1,14 +1,14 @@
 .topbar {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(190px, max-content) minmax(320px, 1fr) auto;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding: 12px 18px;
+  gap: 8px 14px;
+  padding: 10px 18px;
   background: color-mix(in srgb, var(--surface) 94%, var(--bg));
   color: var(--text);
   border-bottom: 1px solid var(--border);
   box-shadow: var(--shadow-sm);
-  flex-wrap: nowrap;
   min-height: 64px;
 }
 
@@ -17,7 +17,6 @@
   align-items: center;
   gap: 11px;
   min-width: 0;
-  flex: 0 1 auto;
 }
 
 .brandText {
@@ -45,6 +44,7 @@
   line-height: 1.2;
   color: var(--text);
   letter-spacing: 0;
+  white-space: nowrap;
 }
 
 .modeBadge {
@@ -113,11 +113,15 @@
 .config {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px 10px;
   flex-wrap: wrap;
   justify-content: center;
-  flex: 1 1 auto;
-  min-width: 280px;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  background: color-mix(in srgb, var(--surface-soft) 82%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 82%, transparent);
+  border-radius: 14px;
 }
 
 .field {
@@ -163,7 +167,6 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  flex: 0 0 auto;
 }
 
 .themeSlot {
@@ -185,6 +188,7 @@
   letter-spacing: 0;
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  justify-self: center;
 }
 
 .configChip:hover {
@@ -342,6 +346,39 @@
   color: var(--accent);
   border-color: var(--accent);
   background: var(--accent-weak);
+}
+
+@media (max-width: 900px) and (min-width: 721px) {
+  .topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 9px 16px 10px;
+  }
+
+  .brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .actions {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .config,
+  .configChip {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: stretch;
+  }
+
+  .config {
+    justify-content: flex-start;
+  }
+
+  .configChip {
+    justify-content: center;
+  }
 }
 
 /* ---------- Mobile (≤720px) ---------- */
