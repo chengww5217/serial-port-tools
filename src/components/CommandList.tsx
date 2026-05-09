@@ -19,6 +19,7 @@ type Props = {
 export function CommandList({ selectedId, onSelect }: Props) {
   const [query, setQuery] = useState('');
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const [showCodeStatus, setShowCodeStatus] = useState(false);
 
   const catalogTotal = useMemo(
     () => COMMANDS.filter((c) => !c.hiddenInCatalog).length,
@@ -157,19 +158,38 @@ export function CommandList({ selectedId, onSelect }: Props) {
         })}
       </div>
 
-      <details className={styles.codeBox}>
-        <summary>code 状态码</summary>
-        <table className={styles.codeTable}>
-          <tbody>
-            {CODE_STATUS.map((row) => (
-              <tr key={row.code}>
-                <td>{row.code}</td>
-                <td>{row.desc}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </details>
+      <div className={`${styles.codeBox} ${showCodeStatus ? styles.codeBoxOpen : ''}`}>
+        <button
+          type="button"
+          className={styles.codeSummary}
+          aria-expanded={showCodeStatus}
+          aria-controls="code-status-table"
+          onClick={() => setShowCodeStatus((v) => !v)}
+        >
+          <span className={styles.codeChevron}>
+            <Chevron dir="right" size={12} />
+          </span>
+          <span>code 状态码</span>
+        </button>
+        <div
+          id="code-status-table"
+          className={styles.codeContent}
+          aria-hidden={!showCodeStatus}
+        >
+          <div className={styles.codeContentInner}>
+            <table className={styles.codeTable}>
+              <tbody>
+                {CODE_STATUS.map((row) => (
+                  <tr key={row.code}>
+                    <td>{row.code}</td>
+                    <td>{row.desc}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </aside>
   );
 }
