@@ -51,6 +51,7 @@ export function CommandList({ selectedId, onSelect }: Props) {
     () => Array.from(grouped.values()).reduce((sum, items) => sum + items.length, 0),
     [grouped],
   );
+  const isSearching = query.trim().length > 0;
 
   const toggle = (cat: string) => {
     setCollapsed((prev) => {
@@ -68,9 +69,34 @@ export function CommandList({ selectedId, onSelect }: Props) {
           <div className={styles.kicker}>COMMANDS</div>
           <div className={styles.catalogTitle}>指令目录</div>
         </div>
-        <div className={styles.catalogCount}>
-          {visibleTotal}
-          <span>/ {catalogTotal}</span>
+        <div
+          className={`${styles.catalogCount} ${
+            isSearching ? styles.catalogCountSearching : ''
+          }`}
+          aria-label={
+            isSearching
+              ? `匹配 ${visibleTotal} 条指令，共 ${catalogTotal} 条`
+              : `共 ${catalogTotal} 条指令`
+          }
+          title={
+            isSearching
+              ? `当前搜索匹配 ${visibleTotal} 条，共 ${catalogTotal} 条`
+              : `目录共 ${catalogTotal} 条指令`
+          }
+        >
+          {isSearching ? (
+            <>
+              <span className={styles.catalogCountLabel}>匹配</span>
+              {visibleTotal}
+              <span>/ {catalogTotal}</span>
+            </>
+          ) : (
+            <>
+              <span className={styles.catalogCountLabel}>共</span>
+              {catalogTotal}
+              <span>条</span>
+            </>
+          )}
         </div>
       </div>
 

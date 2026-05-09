@@ -36,7 +36,7 @@
 .catalogCount {
   display: inline-flex;
   align-items: baseline;
-  gap: 4px;
+  gap: 3px;
   padding: 5px 9px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -49,10 +49,20 @@
   white-space: nowrap;
 }
 
+.catalogCountSearching {
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
+  background: var(--accent-weak);
+}
+
 .catalogCount span {
   color: var(--text-faint);
   font-size: 11px;
   font-weight: 500;
+}
+
+.catalogCount .catalogCountLabel {
+  font-family: var(--font-sans);
+  color: var(--text-muted);
 }
 
 .search {
