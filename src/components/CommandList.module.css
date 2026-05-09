@@ -311,6 +311,21 @@
   color: rgba(255, 255, 255, 0.75);
 }
 
+.matchMark {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  border-radius: 3px;
+  padding: 0 2px;
+  font-weight: 700;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.itemActive .matchMark {
+  color: var(--accent-text);
+  background: rgba(255, 255, 255, 0.22);
+}
+
 .codeBox {
   position: relative;
   z-index: 3;
