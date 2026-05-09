@@ -240,7 +240,10 @@ export function LogPanel({
         </div>
       </div>
 
-      <div ref={scrollRef} className={styles.log}>
+      <div
+        ref={scrollRef}
+        className={`${styles.log} ${entries.length > 0 ? styles.logWithGrid : ''}`}
+      >
         {entries.length === 0 ? (
           <div className={styles.empty}>
             <div className={styles.emptyIcon}>
