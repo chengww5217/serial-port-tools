@@ -5,122 +5,214 @@
 <h1 align="center">MIoT 串口指令工具</h1>
 
 <p align="center">
-基于 Web Serial API 的 MIoT 模组串口调试工具，浏览器里即可完成接入模组的连接、下发、日志分析。
+  基于 Web Serial API 的小米 IoT（MIoT）模组串口调试工具。无需安装桌面客户端，在浏览器中完成串口连接、指令下发、日志分析与 mock 演示。
 </p>
 
 <p align="center">
-在线文档：<a href="https://iot.mi.com/v2/new/doc/embedded-dev/module-dev/function-dev/serial-communication">MIoT 串口通讯</a>
+  <a href="https://iot.mi.com/v2/new/doc/embedded-dev/module-dev/function-dev/serial-communication">MIoT 串口通讯文档</a>
 </p>
 
-## 功能特性
+## 概览
 
-**连接**
-- 直接调用 Web Serial，免驱动
-- 波特率、数据位、停止位、校验位、流控可配；连上后配置栏自动压缩成一颗 chip
-- 连接按钮与状态一体化：未连接是蓝色 CTA，连接中旋转，已连接绿色药丸（hover 变红明示断开）
+本工具面向 MIoT 模组接入与联调场景，提供串口连接、指令查询、参数配置、指令发送与日志分析的一体化工作台。
 
-**指令**
-- 内置 20+ 条 MIoT 模组指令，按「基础设置 / 调试 / 通讯 / 状态通知 / 模组控制 / 模组查询」分组
-- 参数模板：enum 下拉、必填/可选标识、语法/示例/说明、预览 + 一键发送
-- 下行指令（`set_properties` / `get_properties` / `action` / `MIIO_net_change` / `update_fw`）以只读形式展示，只作格式参考
-- 指令自动补全：Tab 接受、Enter 发送、↑/↓ 翻历史；候选行显示 syntax 辅助参数填写
-- 空输入时 Enter 默认发送 `get_down`，方便连按回车轮询下行
-
-**日志**
-- TX / RX / info / error 按方向配色
-- 时间戳 / HEX / 控制字符 / 自动滚动 / 翻译 / 折叠轮询 六个开关
-- **翻译**：把 `model xiaomi.prod.v2` → `设置 model = xiaomi.prod.v2`、`down MIIO_net_change cloud` → `网络状态变为 已上云 (cloud)`；10/13 位时间戳自动格式化为本地时间
-- **折叠轮询**：连续的 `get_down` / `down none` 合并成一行带计数，点击可展开查看原始条目
-- 导出为 txt
-
-**界面**
-- 浅色 / 深色 / 跟随系统三档主题切换（右上角 pill）
-- 侧栏（指令目录 ↔ 参数详情）可折叠、可拖拽调宽
-- 全 SVG 图标，浅色极简配色 + 深色终端区
-
-**Playground（mock 模式）**
-- 切到 `#/playground` 进入纯前端模拟，免真实模组即可演示完整链路
-- 内置一台 mock 设备：`model` / `mcu_version` / `ble_config` / `echo` / `set_log_level` / `reboot|restore|reset_wifi|factory` / `net|mac|version|time` / `get_down` 等指令的语义化响应
-- 周期性下发 `set_properties` / `get_properties` / `action` / `MIIO_net_change` 等下行指令，覆盖 polling、属性变更上报、网络状态切换等典型链路
-- 顶栏切换按钮一键往返 real ↔ mock，hash 变化时整体 reload，避免跨模式状态残留
+| 能力 | 说明 |
+| --- | --- |
+| 真实串口调试 | 通过 Web Serial API 连接模组，支持波特率、数据位、停止位、校验位、流控配置 |
+| 指令目录 | 内置 MIoT 常用串口指令，按基础设置、通讯、状态通知、模组控制、模组查询等分类 |
+| 参数模板 | 为指令提供参数输入、枚举选择、语法提示、示例说明、预览与一键发送 |
+| 日志分析 | 区分 TX / RX / info / error，支持时间戳、HEX、控制字符、翻译、自动滚动与日志导出 |
+| 自动轮询 | 可配置轮询指令与间隔，默认用于 `get_down` 下行指令轮询 |
+| Playground | `#/playground` mock 模式无需真实模组，可演示连接、收发、下行指令与状态变化 |
+| 响应式界面 | 支持桌面侧栏、移动端抽屉、浅色 / 深色 / 跟随系统主题 |
 
 ## 快速开始
 
-环境：Node 22+，pnpm / npm 任选。
+推荐环境：Node.js 22+，pnpm。
 
 ```bash
-pnpm install          # 安装依赖
-pnpm dev              # 本地开发，默认 http://localhost:5173
-pnpm build            # 生产构建：dist/（含 index.html + assets/）
-pnpm lint             # ESLint 检查
+pnpm install
+pnpm dev
 ```
 
-`pnpm build` 产出标准 SPA 部署目录，可用于 Cloudflare Pages、Vercel、Nginx 等静态托管环境。
+本地开发服务默认运行在 `http://localhost:5173`。
+
+常用脚本：
+
+| 命令 | 用途 |
+| --- | --- |
+| `pnpm dev` | 启动 Vite 开发服务 |
+| `pnpm build` | 运行 TypeScript 构建并输出 `dist/` |
+| `pnpm preview` | 预览生产构建结果 |
+| `pnpm lint` | 运行 ESLint 检查 |
+
+如果不方便使用 pnpm，也可以用 npm 执行同名脚本：
+
+```bash
+npm install
+npm run dev
+```
+
+## 使用方式
+
+### 真实串口模式
+
+1. 使用 Chrome、Edge、Opera、Arc 等 Chromium 内核浏览器打开页面。
+2. 在顶部配置串口参数，默认配置为 `115200, 8, 1, none, none`。
+3. 点击「连接串口」，在浏览器弹窗中选择目标设备。
+4. 在左侧指令目录选择指令，填写参数后「填入输入框」或「直接发送」。
+5. 也可以在底部输入框手动输入指令，按 Enter 发送。
+6. 在日志区查看 TX / RX；需要解释协议内容时开启「翻译」。
+
+输入框默认追加 `\r`，可在右侧结束符设置中切换 `\r`、`\n` 与自动补全。
+
+### Playground 模式
+
+访问 `#/playground` 或点击顶部「试用 Playground」进入 mock 模式。
+
+Playground 内置一台模拟模组，支持 `model`、`mcu_version`、`ble_config`、`echo`、`set_log_level`、`reboot`、`restore`、`reset_wifi`、`factory`、`net`、`mac`、`version`、`time`、`get_down` 等指令，并会周期性生成 `set_properties`、`get_properties`、`action`、`MIIO_net_change` 等下行指令，适合无硬件时演示完整链路。
+
+## 指令与输入
+
+指令目录覆盖 8 个分类：
+
+| 分类 | 示例 |
+| --- | --- |
+| 基础设置 | `model`、`mcu_version`、`ble_config` |
+| 调试指令 | `set_log_level` |
+| 通讯指令 | `get_down`、`result`、`error` |
+| 通讯上行 | `properties_changed`、`event_occured` |
+| 通讯下行 | `set_properties`、`get_properties`、`action` |
+| 状态通知 | `MIIO_net_change`、`update_fw`、`inc_installing` |
+| 模组控制 | `echo`、`reboot`、`restore`、`reset_wifi`、`factory` |
+| 模组查询 | `net`、`time`、`mac`、`version`、`help` |
+
+下行指令是云端或模组下发给 MCU 的格式参考，在模板中只读展示，不会作为可发送指令。
+
+输入框快捷键：
+
+| 操作 | 行为 |
+| --- | --- |
+| `Enter` | 发送当前输入；输入为空时默认发送 `get_down` |
+| `Tab` | 接受自动补全候选 |
+| `↑` / `↓` | 在补全候选或历史指令中切换 |
+| `Esc` | 关闭补全候选 |
+
+## 日志与轮询
+
+日志区提供以下开关和操作：
+
+- 时间戳：显示本地时间的时分秒毫秒。
+- HEX：按字节显示原始内容，便于确认结束符与不可见字符。
+- 显示控制字符：将 `\r`、`\n`、`\t`、`\0` 显式展示。
+- 翻译：把常见 MIoT 串口内容转成自然语言说明。
+- 折叠轮询：将连续的 `get_down` / `down none` 合并为一行，并可展开查看原始日志。
+- 自动滚动：日志追加时保持滚动到底部。
+- 自动轮询：配置指令与间隔，连接状态下循环发送。
+- 清空 / 导出：清空当前页面日志，或导出为 `serial-log-*.txt`。
 
 ## 浏览器兼容性
 
-Web Serial API 目前仅 Chromium 内核浏览器支持，需要：
+真实串口模式依赖 Web Serial API，需要满足：
 
-- Chrome / Edge / Opera / Arc（≥ 89）
-- macOS / Windows / Linux / ChromeOS；**不支持** iOS / Safari / Firefox
-- 需要 HTTPS 或 `localhost`
+- Chromium 内核浏览器，例如 Chrome、Edge、Opera、Arc。
+- 页面运行在 HTTPS 或 `localhost`。
+- 支持 macOS、Windows、Linux、ChromeOS。
+- 不支持 iOS、Safari、Firefox。
 
-首次连接时浏览器弹窗要求选择端口，已配对过的端口不再重复弹窗。
+首次连接时浏览器会要求选择串口设备。已经授权过的端口后续通常不需要重复授权，具体行为以浏览器权限策略为准。
 
-## 使用指南
+## 部署
 
-1. 点「连接串口」→ 在弹窗里选目标设备 → 自动开始读写
-2. **左侧选指令** → 参数面板填参 → 「填入输入框」或「直接发送」
-3. **或手动输入** → Tab 补全 → Enter 发送
-4. 日志区看 TX/RX；需要解读时勾「翻译」；polling 多时保留「折叠轮询」
-5. 指令目录的搜索框支持按 name / 描述 / syntax 全字段过滤
+生产构建输出为标准静态站点：
 
-## 目录结构
-
+```bash
+pnpm build
 ```
+
+构建产物位于 `dist/`，可部署到 Cloudflare Pages、Vercel、Nginx 或其他静态托管环境。
+
+应用使用 hash 路由区分真实模式与 Playground：
+
+| 路径 | 模式 |
+| --- | --- |
+| `/` | 真实串口模式 |
+| `/#/playground` | mock 演示模式 |
+
+由于使用 hash 路由，静态托管环境不需要额外配置 SPA fallback。
+
+## 本地持久化
+
+以下状态会写入 `localStorage`：
+
+| Key | 内容 |
+| --- | --- |
+| `spt.config` | 串口参数配置 |
+| `spt.options` | 日志、输入、结束符与自动补全开关 |
+| `spt.history` | 最近 50 条发送历史 |
+| `spt.layout.v2` | 侧栏宽度与折叠状态 |
+| `spt.poll` | 自动轮询指令与间隔 |
+| `spt.theme` | 主题偏好：`light` / `dark` / `auto` |
+
+## 项目结构
+
+```text
 src/
-  App.tsx                  应用入口、状态与布局；按 hash 路由分发 real/mock
-  App.module.css           应用层布局样式（顶栏、侧栏、终端区）
-  main.tsx                 挂载 + 主题预加载
-  index.css                全局样式、CSS 变量（浅/深主题、terminal 专属色）
+  App.tsx                  应用入口、状态管理与 real/mock 模式分发
+  App.module.css           应用布局样式
+  main.tsx                 React 挂载与主题预加载
+  index.css                全局样式、CSS 变量、浅色/深色主题
+  data/
+    commands.ts            指令目录、分类、参数模板与 code 状态码
   hooks/
-    useSerial.ts           Web Serial 封装：connect/disconnect/read/write
-    useMockSerial.ts       Playground 模式：mock 一台 MIoT 模组，零硬件演示完整链路
-  data/commands.ts         指令目录 + 分类 + code 状态码
+    useSerial.ts           Web Serial 连接、读取、写入与断开封装
+    useMockSerial.ts       Playground 模拟模组
+    usePersistedState.ts   localStorage 状态封装
+    useIsMobile.ts         移动端布局判断
   utils/
+    route.ts               hash 路由：real / playground
     translate.ts           日志翻译规则
-    route.ts               hash 路由：real ↔ #/playground 切换
-  types/web-serial.d.ts    Web Serial API 的 TS 类型补丁
+  types/
+    web-serial.d.ts        Web Serial API TypeScript 类型补充
   components/
-    TopBar                 标题、配置、连接控件、主题切换、real/mock 切换
-    SidePanel              通用可折叠/可拖拽侧栏容器
-    CommandList            指令目录（搜索、分组、图标）
-    TemplatePanel          参数模板（enum、预览、发送/填入）
-    LogPanel               日志列表（方向色、翻译、折叠轮询）
-    InputArea              输入 + 自动补全 + 历史 + 结束符
-    ThemeToggle            浅/深/跟随系统
-    CategoryIcon           8 个分类的 SVG 图标
-    Icons / Chevron / Logo 通用 SVG 图标
+    TopBar                 顶栏、串口配置、连接状态、主题与模式切换
+    SidePanel              可折叠、可拖拽侧栏
+    CommandList            指令目录、搜索、分组
+    TemplatePanel          参数模板、预览、填入与发送
+    LogPanel               日志列表、轮询、导出与显示选项
+    InputArea              指令输入、自动补全、历史、结束符设置
+    ThemeToggle            主题切换
+    CategoryIcon           分类图标
+    Icons / Chevron / Logo 通用图标
 public/
-  favicon.svg              主图标
+  favicon.svg              应用图标
 ```
 
 ## 技术栈
 
-- React 19 + TypeScript 6
-- Vite 8（Rolldown）
-- CSS Modules + CSS 变量（无 UI 框架）
+- React 19
+- TypeScript 6
+- Vite 8
+- CSS Modules + CSS 变量
 - Web Serial API
-- 无外部 UI / icon 依赖，所有图标自绘 SVG
+- ESLint 10
 
-## 本地持久化
+项目未引入外部 UI 或 icon 组件库，界面控件与图标均在仓库内实现。
 
-以下状态写到 `localStorage`：
+## 常见问题
 
-| Key | 内容 |
-|---|---|
-| `spt.config` | 波特率等串口配置 |
-| `spt.options` | 时间戳/HEX/自动滚动/翻译/折叠轮询/CR/LF/自动补全 开关 |
-| `spt.history` | 最近 50 条发送历史 |
-| `spt.layout.v2` | 侧栏宽度、是否折叠 |
-| `spt.theme` | 主题：light / dark / auto |
+### 连接按钮不可用
+
+通常是当前浏览器不支持 Web Serial API，或页面不是通过 HTTPS / `localhost` 打开。请使用 Chromium 内核浏览器访问本地开发地址或 HTTPS 部署地址。
+
+### 发送后没有响应
+
+先确认串口参数、目标端口、模组供电与固件状态；再检查结束符是否符合目标模组要求。当前默认发送时追加 `\r`。
+
+### 轮询日志太多
+
+开启「折叠轮询」可以将连续 `get_down` / `down none` 合并展示；需要排查原始收发时再点击展开。
+
+### 没有真实模组怎么演示
+
+进入 `/#/playground`，点击「开始体验」，即可使用 mock 模组演示常用指令、下行轮询、网络状态变化与日志翻译。
