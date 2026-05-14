@@ -9,6 +9,7 @@ import { TopBar } from './components/TopBar';
 import type { Command } from './data/commands';
 import { useIsMobile } from './hooks/useIsMobile';
 import { useMockSerial } from './hooks/useMockSerial';
+import { usePersistedState } from './hooks/usePersistedState';
 import { useSerial, type SerialConfig } from './hooks/useSerial';
 import { detectMode, switchMode, type AppMode } from './utils/route';
 import styles from './App.module.css';
@@ -76,23 +77,24 @@ const DEFAULT_OPTIONS: Options = {
 
 export default function App() {
   const [mode, setMode] = useState<AppMode>(() => detectMode());
-  const [config, setConfig] = useState<SerialConfig>(() => loadJSON(CONFIG_KEY, DEFAULT_CONFIG));
-  const [options, setOptions] = useState<Options>(() => loadJSON(OPTIONS_KEY, DEFAULT_OPTIONS));
-  const [layout, setLayout] = useState<Layout>(() => loadJSON(LAYOUT_KEY, DEFAULT_LAYOUT));
+  const [config, setConfig] = usePersistedState<SerialConfig>(CONFIG_KEY, DEFAULT_CONFIG);
+  const [options, setOptions] = usePersistedState<Options>(OPTIONS_KEY, DEFAULT_OPTIONS);
+  const [layout, setLayout] = usePersistedState<Layout>(LAYOUT_KEY, DEFAULT_LAYOUT);
+  const [history, setHistory] = usePersistedState<string[]>(HISTORY_KEY, []);
+  const [pollConfig, setPollConfig] = usePersistedState<PollConfig>(POLL_KEY, DEFAULT_POLL);
   const [theme, setTheme] = useState<Theme>(() => loadTheme());
   const [log, setLog] = useState<LogEntry[]>([]);
   const [txCount, setTxCount] = useState(0);
   const [rxCount, setRxCount] = useState(0);
   const [inputValue, setInputValue] = useState('');
-  const [history, setHistory] = useState<string[]>(() => loadJSON(HISTORY_KEY, [] as string[]));
   const [selected, setSelected] = useState<Command | null>(null);
   const [toast, setToast] = useState<string>('');
-  const [pollConfig, setPollConfig] = useState<PollConfig>(() => loadJSON(POLL_KEY, DEFAULT_POLL));
   const [polling, setPolling] = useState(false);
   const isMobile = useIsMobile();
   // 移动端用独立 state 控制抽屉，桌面端继续走持久化的 layout.sideCollapsed
   const [drawerOpen, setDrawerOpen] = useState(false);
   const idRef = useRef(0);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const appendLog = useCallback((entry: Omit<LogEntry, 'id' | 'ts'>) => {
     setLog((prev) => {
@@ -157,21 +159,6 @@ export default function App() {
   }, [mode]);
 
   useEffect(() => {
-    saveJSON(CONFIG_KEY, config);
-  }, [config]);
-  useEffect(() => {
-    saveJSON(OPTIONS_KEY, options);
-  }, [options]);
-  useEffect(() => {
-    saveJSON(HISTORY_KEY, history);
-  }, [history]);
-  useEffect(() => {
-    saveJSON(LAYOUT_KEY, layout);
-  }, [layout]);
-  useEffect(() => {
-    saveJSON(POLL_KEY, pollConfig);
-  }, [pollConfig]);
-  useEffect(() => {
     const root = document.documentElement;
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const apply = (pref: Theme) => {
@@ -214,10 +201,21 @@ export default function App() {
 
   const patchLayout = (p: Partial<Layout>) => setLayout((prev) => ({ ...prev, ...p }));
 
+  // 连续触发 toast 时，清掉上一轮的定时器避免提前把新 toast 擦掉
   const showToast = (msg: string) => {
     setToast(msg);
-    setTimeout(() => setToast(''), 2000);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
+      setToast('');
+      toastTimerRef.current = null;
+    }, 2000);
   };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const handleConnect = async () => {
     try {
@@ -241,16 +239,19 @@ export default function App() {
     appendLog({ dir: 'info', text: '已断开连接' });
   };
 
-  const pushHistory = (cmd: string) => {
-    const trimmed = cmd.trim();
-    if (!trimmed) return;
-    setHistory((prev) => {
-      const filtered = prev.filter((x) => x !== trimmed);
-      filtered.push(trimmed);
-      if (filtered.length > MAX_HISTORY) filtered.splice(0, filtered.length - MAX_HISTORY);
-      return filtered;
-    });
-  };
+  const pushHistory = useCallback(
+    (cmd: string) => {
+      const trimmed = cmd.trim();
+      if (!trimmed) return;
+      setHistory((prev) => {
+        const filtered = prev.filter((x) => x !== trimmed);
+        filtered.push(trimmed);
+        if (filtered.length > MAX_HISTORY) filtered.splice(0, filtered.length - MAX_HISTORY);
+        return filtered;
+      });
+    },
+    [setHistory],
+  );
 
   const sendCommand = useCallback(
     async (raw: string) => {
@@ -273,7 +274,7 @@ export default function App() {
         appendLog({ dir: 'error', text: `发送失败: ${err.message}` });
       }
     },
-    [appendLog, options.appendCR, options.appendLF, status, writeText],
+    [appendLog, options.appendCR, options.appendLF, pushHistory, status, writeText],
   );
 
   // 自动轮询：连接断开时自动停止
@@ -289,12 +290,26 @@ export default function App() {
     if (polling && status !== 'connected') setPolling(false);
   }
 
+  // 顺序式轮询：等本次 sendCommand 完成再计时下一次，避免写入变慢时请求堆积
   useEffect(() => {
     if (!polling || status !== 'connected') return;
-    const id = setInterval(() => {
-      sendCommand(pollCmdRef.current);
-    }, pollConfig.interval);
-    return () => clearInterval(id);
+    let cancelled = false;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+    const tick = async () => {
+      if (cancelled) return;
+      try {
+        await sendCommand(pollCmdRef.current);
+      } catch {
+        /* sendCommand 内部已经记录错误，这里只是保底 */
+      }
+      if (cancelled) return;
+      timerId = setTimeout(tick, pollConfig.interval);
+    };
+    timerId = setTimeout(tick, pollConfig.interval);
+    return () => {
+      cancelled = true;
+      if (timerId) clearTimeout(timerId);
+    };
   }, [polling, pollConfig.interval, sendCommand, status]);
 
   const handleSendFromInput = () => {
@@ -337,20 +352,28 @@ export default function App() {
   };
 
   const handleSaveLog = () => {
-    const text = log
-      .map((e) => {
-        const ts = new Date(e.ts).toISOString();
-        const prefix = e.dir === 'tx' ? '↑' : e.dir === 'rx' ? '↓' : e.dir === 'error' ? '✕' : 'ℹ';
-        return `[${ts}] ${prefix} ${e.text}`;
-      })
-      .join('\n');
-    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `serial-log-${new Date().toISOString().replace(/[:.]/g, '-')}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
+    let url: string | null = null;
+    try {
+      const text = log
+        .map((e) => {
+          const ts = new Date(e.ts).toISOString();
+          const prefix = e.dir === 'tx' ? '↑' : e.dir === 'rx' ? '↓' : e.dir === 'error' ? '✕' : 'ℹ';
+          return `[${ts}] ${prefix} ${e.text}`;
+        })
+        .join('\n');
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `serial-log-${new Date().toISOString().replace(/[:.]/g, '-')}.txt`;
+      a.click();
+    } catch (e) {
+      const err = e as Error;
+      appendLog({ dir: 'error', text: `导出失败: ${err.message}` });
+      showToast(`导出失败: ${err.message}`);
+    } finally {
+      if (url) URL.revokeObjectURL(url);
+    }
   };
 
   return (
@@ -474,24 +497,6 @@ export default function App() {
       {toast && <div className={styles.toast}>{toast}</div>}
     </div>
   );
-}
-
-function loadJSON<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return fallback;
-    return JSON.parse(raw) as T;
-  } catch {
-    return fallback;
-  }
-}
-
-function saveJSON(key: string, value: unknown) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    /* ignore */
-  }
 }
 
 function loadTheme(): Theme {

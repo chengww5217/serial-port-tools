@@ -177,6 +177,10 @@
   border-radius: 3px;
   word-break: break-all;
   white-space: pre-wrap;
+  /* 让浏览器跳过离屏日志行的布局/绘制；intrinsic-size 给个估计高度避免
+     滚动条抖动。单行高度约 22px，多行会在进入视口后被重新测量。 */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 22px;
 }
 
 .line:hover {
@@ -272,6 +276,8 @@
   text-align: left;
   width: calc(100% + 12px);
   transition: background 0.1s, color 0.1s;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 22px;
 }
 
 .pollLine:hover {

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, memo, useEffect, useMemo, useRef, useState } from 'react';
 import { translateLine } from '../utils/translate';
 import { Chevron } from './Chevron';
 import {
@@ -112,29 +112,6 @@ export function LogPanel({
       else next.add(firstId);
       return next;
     });
-  };
-
-  const renderEntry = (e: LogEntry) => {
-    const trans = translate && !showHex ? translateLine(e.text, e.dir) : null;
-    return (
-      <div key={e.id} className={`${styles.line} ${styles[e.dir]}`}>
-        {showTimestamp && <span className={styles.ts}>{formatTs(e.ts)}</span>}
-        <span className={styles.arrow}>
-          <DirIcon dir={e.dir} />
-        </span>
-        <span className={styles.text}>
-          {showHex ? formatHex(e.raw, e.text) : formatText(e.text, showHidden)}
-        </span>
-        {trans && (
-          <>
-            <span className={styles.transSep}>
-              <ArrowRightLongIcon size={12} />
-            </span>
-            <span className={styles.trans}>{trans}</span>
-          </>
-        )}
-      </div>
-    );
   };
 
   const blocks = useMemo<RenderBlock[]>(() => {
@@ -264,37 +241,128 @@ export function LogPanel({
             if (b.kind === 'poll') {
               const isOpen = expandedPolls.has(b.firstId);
               return (
-                <Fragment key={`poll-${b.firstId}`}>
-                  <button
-                    type="button"
-                    className={`${styles.pollLine} ${isOpen ? styles.pollLineOpen : ''}`}
-                    onClick={() => togglePoll(b.firstId)}
-                    title={isOpen ? '点击收起' : '点击展开原始日志'}
-                  >
-                    {showTimestamp && <span className={styles.ts}>{formatTs(b.lastTs)}</span>}
-                    <span className={styles.pollChev}>
-                      <Chevron dir={isOpen ? 'down' : 'right'} size={12} />
-                    </span>
-                    <span className={styles.pollText}>
-                      轮询 <code>get_down</code> / <code>down none</code>
-                    </span>
-                    <span className={styles.pollBadge}>× {b.entries.length}</span>
-                  </button>
+                <PollRow
+                  key={`poll-${b.firstId}`}
+                  firstId={b.firstId}
+                  count={b.entries.length}
+                  lastTs={b.lastTs}
+                  isOpen={isOpen}
+                  showTimestamp={showTimestamp}
+                  onToggle={togglePoll}
+                >
                   {isOpen && (
                     <div className={styles.pollSub}>
-                      {b.entries.map((e) => renderEntry(e))}
+                      {b.entries.map((e) => (
+                        <LogRow
+                          key={e.id}
+                          entry={e}
+                          showTimestamp={showTimestamp}
+                          showHex={showHex}
+                          showHidden={showHidden}
+                          translate={translate}
+                        />
+                      ))}
                     </div>
                   )}
-                </Fragment>
+                </PollRow>
               );
             }
-            return renderEntry(b.entry);
+            return (
+              <LogRow
+                key={b.entry.id}
+                entry={b.entry}
+                showTimestamp={showTimestamp}
+                showHex={showHex}
+                showHidden={showHidden}
+                translate={translate}
+              />
+            );
           })
         )}
       </div>
     </div>
   );
 }
+
+type LogRowProps = {
+  entry: LogEntry;
+  showTimestamp: boolean;
+  showHex: boolean;
+  showHidden: boolean;
+  translate: boolean;
+};
+
+// memo 避免新日志追加时对旧行重复调用 render 函数；离屏行的布局/绘制
+// 由 .line 上的 content-visibility: auto 交给浏览器跳过。
+const LogRow = memo(function LogRow({
+  entry,
+  showTimestamp,
+  showHex,
+  showHidden,
+  translate,
+}: LogRowProps) {
+  const trans = translate && !showHex ? translateLine(entry.text, entry.dir) : null;
+  return (
+    <div className={`${styles.line} ${styles[entry.dir]}`}>
+      {showTimestamp && <span className={styles.ts}>{formatTs(entry.ts)}</span>}
+      <span className={styles.arrow}>
+        <DirIcon dir={entry.dir} />
+      </span>
+      <span className={styles.text}>
+        {showHex ? formatHex(entry.raw, entry.text) : formatText(entry.text, showHidden)}
+      </span>
+      {trans && (
+        <>
+          <span className={styles.transSep}>
+            <ArrowRightLongIcon size={12} />
+          </span>
+          <span className={styles.trans}>{trans}</span>
+        </>
+      )}
+    </div>
+  );
+});
+
+type PollRowProps = {
+  firstId: number;
+  count: number;
+  lastTs: number;
+  isOpen: boolean;
+  showTimestamp: boolean;
+  onToggle: (firstId: number) => void;
+  children?: React.ReactNode;
+};
+
+const PollRow = memo(function PollRow({
+  firstId,
+  count,
+  lastTs,
+  isOpen,
+  showTimestamp,
+  onToggle,
+  children,
+}: PollRowProps) {
+  return (
+    <Fragment>
+      <button
+        type="button"
+        className={`${styles.pollLine} ${isOpen ? styles.pollLineOpen : ''}`}
+        onClick={() => onToggle(firstId)}
+        title={isOpen ? '点击收起' : '点击展开原始日志'}
+      >
+        {showTimestamp && <span className={styles.ts}>{formatTs(lastTs)}</span>}
+        <span className={styles.pollChev}>
+          <Chevron dir={isOpen ? 'down' : 'right'} size={12} />
+        </span>
+        <span className={styles.pollText}>
+          轮询 <code>get_down</code> / <code>down none</code>
+        </span>
+        <span className={styles.pollBadge}>× {count}</span>
+      </button>
+      {children}
+    </Fragment>
+  );
+});
 
 function DirIcon({ dir }: { dir: LogDir }) {
   if (dir === 'tx') return <ArrowUpIcon size={12} strokeWidth={2} />;
