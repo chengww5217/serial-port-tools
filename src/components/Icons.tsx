@@ -139,7 +139,7 @@ export function InboxIcon(p: IconProps) {
   );
 }
 
-/** 空日志态：终端窗口 + 串口数据链路，避免大尺寸缩放后发虚 */
+/** 空日志态：日志纸张 + 空列表，和应用图标区分开 */
 export function SerialLogIcon({ size = 56, strokeWidth = 2 }: IconProps) {
   return (
     <svg
@@ -151,62 +151,60 @@ export function SerialLogIcon({ size = 56, strokeWidth = 2 }: IconProps) {
       style={{ display: 'block' }}
     >
       <rect
-        x="7.5"
-        y="9.5"
-        width="35"
-        height="27"
+        x="19.5"
+        y="7.5"
+        width="24"
+        height="32"
         rx="6.5"
+        fill="var(--empty-icon-panel)"
+        stroke="var(--empty-icon-muted)"
+        strokeWidth={strokeWidth}
+        opacity="0.48"
+      />
+      <rect
+        x="8.5"
+        y="11.5"
+        width="34"
+        height="34"
+        rx="7"
         fill="var(--empty-icon-panel)"
         stroke="var(--empty-icon-stroke)"
         strokeWidth={strokeWidth}
       />
       <path
-        d="M15 18.5h19M15 32.5h18"
-        stroke="var(--empty-icon-muted)"
-        strokeWidth={strokeWidth}
-        strokeLinecap="round"
-      />
-      <path
-        d="M15.5 25l4 3-4 3"
-        stroke="var(--empty-icon-accent)"
+        d="M34.5 12v7.5H42"
+        fill="none"
+        stroke="var(--empty-icon-link)"
         strokeWidth={strokeWidth}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
-        d="M24 28h9"
-        stroke="var(--empty-icon-text)"
-        strokeWidth={strokeWidth}
-        strokeLinecap="round"
-      />
-      <path
-        d="M42.5 20.5h2a4 4 0 014 4v5a4 4 0 01-4 4h-3"
-        stroke="var(--empty-icon-link)"
-        strokeWidth={strokeWidth}
-        strokeLinecap="round"
-      />
-      <circle
-        cx="40.5"
-        cy="33.5"
-        r="4.5"
-        fill="var(--empty-icon-node-bg)"
-        stroke="var(--empty-icon-node)"
-        strokeWidth={strokeWidth}
-      />
-      <path
-        d="M38.6 33.5h3.8M40.5 31.6v3.8"
-        stroke="var(--empty-icon-node)"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-      <path
-        d="M19 43.5h18"
+        d="M17.5 22h16M17.5 29.5H32M17.5 37h9"
         stroke="var(--empty-icon-muted)"
         strokeWidth={strokeWidth}
         strokeLinecap="round"
       />
       <path
-        d="M25 36.5v7"
+        d="M14 22h.1M14 29.5h.1M14 37h.1"
+        stroke="var(--empty-icon-accent)"
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+      />
+      <path
+        d="M30.5 37h6"
+        stroke="var(--empty-icon-text)"
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+      />
+      <path
+        d="M23 49h14"
+        stroke="var(--empty-icon-muted)"
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+      />
+      <path
+        d="M30 45.5v3.5"
         stroke="var(--empty-icon-muted)"
         strokeWidth={strokeWidth}
         strokeLinecap="round"

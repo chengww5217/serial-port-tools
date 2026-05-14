@@ -62,7 +62,7 @@ export function TopBar({
             <MenuIcon size={17} />
           </button>
         )}
-        <Logo size={mobile ? 26 : 30} />
+        <Logo size={mobile ? 28 : 32} />
         <div className={styles.brandText}>
           <div className={styles.titleRow}>
             <span className={styles.title}>
