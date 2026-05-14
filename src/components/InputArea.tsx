@@ -74,13 +74,13 @@ export function InputArea({
     !sugDismissed &&
     suggestions.length > 0;
 
-  useEffect(() => {
+  // value 变化时重置候选索引与关闭态：在渲染阶段同步，避免 effect 级联渲染
+  const [prevValue, setPrevValue] = useState(value);
+  if (value !== prevValue) {
+    setPrevValue(value);
     setSugIdx(0);
-  }, [value]);
-
-  useEffect(() => {
     setSugDismissed(false);
-  }, [value]);
+  }
 
   const applySuggestion = (name: string) => {
     onChange(`${name} `);
@@ -164,7 +164,10 @@ export function InputArea({
     setSugDismissed(true);
   };
 
-  const modeLabel = `\\${appendCR ? 'r' : ''}${appendLF ? 'n' : ''}` || '—';
+  const modeLabel =
+    appendCR || appendLF
+      ? `\\${appendCR ? 'r' : ''}${appendLF ? 'n' : ''}`
+      : '—';
 
   return (
     <div ref={wrapRef} className={styles.wrap}>

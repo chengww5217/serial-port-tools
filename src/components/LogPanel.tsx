@@ -94,9 +94,16 @@ export function LogPanel({
   }, [entries, autoScroll, expandedPolls]);
 
   // 日志被清空或取消折叠时，重置展开记录，避免 id 重用时状态错位
-  useEffect(() => {
-    if (entries.length === 0 || !collapsePoll) setExpandedPolls(new Set());
-  }, [entries.length, collapsePoll]);
+  // 在渲染阶段基于依赖变化同步，避免 effect 级联渲染
+  const [prevEntriesLen, setPrevEntriesLen] = useState(entries.length);
+  const [prevCollapsePoll, setPrevCollapsePoll] = useState(collapsePoll);
+  if (entries.length !== prevEntriesLen || collapsePoll !== prevCollapsePoll) {
+    setPrevEntriesLen(entries.length);
+    setPrevCollapsePoll(collapsePoll);
+    if ((entries.length === 0 || !collapsePoll) && expandedPolls.size > 0) {
+      setExpandedPolls(new Set());
+    }
+  }
 
   const togglePoll = (firstId: number) => {
     setExpandedPolls((prev) => {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { Command } from '../data/commands';
 import { COMMANDS } from '../data/commands';
 import { ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon, CheckIcon } from './Icons';
@@ -35,9 +35,12 @@ export function TemplatePanel({ command, onFill, onSend, onBack }: Props) {
 
   const hasSubcommands = subcommands.length > 0;
 
-  useEffect(() => {
+  // subcommands 变化时把选中项重置到第一个：在渲染阶段同步，避免 effect 级联渲染
+  const [prevSubcommands, setPrevSubcommands] = useState(subcommands);
+  if (subcommands !== prevSubcommands) {
+    setPrevSubcommands(subcommands);
     setActiveSubId(subcommands[0]?.id ?? null);
-  }, [subcommands]);
+  }
 
   const activeCommand: Command | null = useMemo(() => {
     if (!command) return null;
@@ -45,16 +48,18 @@ export function TemplatePanel({ command, onFill, onSend, onBack }: Props) {
     return subcommands.find((c) => c.id === activeSubId) ?? subcommands[0];
   }, [command, subcommands, hasSubcommands, activeSubId]);
 
-  useEffect(() => {
+  // activeCommand 切换时重置参数输入：在渲染阶段同步，避免 effect 级联渲染
+  const [prevActiveCmd, setPrevActiveCmd] = useState(activeCommand);
+  if (activeCommand !== prevActiveCmd) {
+    setPrevActiveCmd(activeCommand);
     if (!activeCommand) {
       setValues([]);
       setExtra('');
-      return;
+    } else {
+      setValues((activeCommand.params ?? []).map((p) => p.placeholder ?? ''));
+      setExtra('');
     }
-    const next = (activeCommand.params ?? []).map((p) => p.placeholder ?? '');
-    setValues(next);
-    setExtra('');
-  }, [activeCommand]);
+  }
 
   const isParamVisible = (p: { showIf?: { param: string; in: string[] } }) => {
     if (!p.showIf || !activeCommand) return true;

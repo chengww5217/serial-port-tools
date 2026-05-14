@@ -278,12 +278,19 @@ export default function App() {
 
   // 自动轮询：连接断开时自动停止
   const pollCmdRef = useRef(pollConfig.command);
-  pollCmdRef.current = pollConfig.command;
   useEffect(() => {
-    if (!polling || status !== 'connected') {
-      if (polling && status !== 'connected') setPolling(false);
-      return;
-    }
+    pollCmdRef.current = pollConfig.command;
+  }, [pollConfig.command]);
+
+  // 断开连接时停止轮询：在渲染阶段基于 status 变化同步状态，避免 effect 级联渲染
+  const [prevStatus, setPrevStatus] = useState(status);
+  if (status !== prevStatus) {
+    setPrevStatus(status);
+    if (polling && status !== 'connected') setPolling(false);
+  }
+
+  useEffect(() => {
+    if (!polling || status !== 'connected') return;
     const id = setInterval(() => {
       sendCommand(pollCmdRef.current);
     }, pollConfig.interval);
