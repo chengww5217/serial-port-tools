@@ -37,12 +37,12 @@ export function translateLine(text: string, dir: LogDir): string | null {
 }
 
 const NET_STATE: Record<string, string> = {
-  offline: '离线',
-  local: '已连接局域网（未上云）',
-  cloud: '已上云',
+  offline: '连接中（或掉线）',
+  local: '连上路由器但未连上小米云服务器',
+  cloud: '连上小米云服务器，可以正常通讯',
   updating: 'OTA 升级中',
-  uap: 'AP 配网模式',
-  unprov: '未配网',
+  uap: '等待米家 App 连接',
+  unprov: '关闭 Wi-Fi（半小时未快连）',
 };
 
 function translateDown(method: string, args: string[]): string | null {
