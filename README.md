@@ -9,7 +9,13 @@
 </p>
 
 <p align="center">
-  <a href="https://iot.mi.com/v2/new/doc/embedded-dev/module-dev/function-dev/serial-communication">MIoT 串口通讯文档</a>
+  <a href="https://serial.chengww.com/">
+    <img alt="Live Demo" src="https://img.shields.io/badge/Demo-online-16a34a?style=flat&labelColor=111827" />
+  </a>
+  <a href="https://iot.mi.com/v2/new/doc/embedded-dev/module-dev/function-dev/serial-communication">
+    <img alt="MIoT Serial Protocol Docs" src="https://img.shields.io/badge/Docs-MIoT-ff6900?style=flat&labelColor=111827" />
+  </a>
+  <img alt="Web Serial API" src="https://img.shields.io/badge/Web%20Serial-API-2563eb?style=flat&labelColor=111827" />
 </p>
 
 ## 概览
