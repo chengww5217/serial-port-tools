@@ -15,7 +15,9 @@
   <a href="https://iot.mi.com/v2/new/doc/embedded-dev/module-dev/function-dev/serial-communication">
     <img alt="MIoT Serial Protocol Docs" src="https://img.shields.io/badge/Docs-MIoT-ff6900?style=flat&labelColor=111827" />
   </a>
-  <img alt="Web Serial API" src="https://img.shields.io/badge/Web%20Serial-API-2563eb?style=flat&labelColor=111827" />
+  <a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Serial_API">
+    <img alt="Web Serial API" src="https://img.shields.io/badge/Web%20Serial-API-2563eb?style=flat&labelColor=111827" />
+  </a>
 </p>
 
 ## 概览
