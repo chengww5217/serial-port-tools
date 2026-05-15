@@ -13,6 +13,9 @@
   --text: #162033;
   --text-muted: #617089;
   --text-faint: #94a3b8;
+  --toast-bg: #162033;
+  --toast-text: #ffffff;
+  --toast-border: transparent;
 
   /* Accent */
   --accent: #2563eb;
@@ -96,6 +99,9 @@
   --text: #edf5ff;
   --text-muted: #aab8ca;
   --text-faint: #77869b;
+  --toast-bg: #182236;
+  --toast-text: #edf5ff;
+  --toast-border: #3a4a63;
 
   /* Accent */
   --accent: #38bdf8;
