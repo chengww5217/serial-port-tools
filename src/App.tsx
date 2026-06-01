@@ -352,6 +352,10 @@ export default function App() {
   };
 
   const handleSaveLog = () => {
+    if (log.length === 0) {
+      showToast('日志为空，无可导出内容');
+      return;
+    }
     let url: string | null = null;
     try {
       const text = log
