@@ -196,12 +196,12 @@
 }
 
 .edgeToggleCollapsed.edgeToggleLeft {
-  left: 2px;
+  left: 12px;
   right: auto;
 }
 
 .edgeToggleCollapsed.edgeToggleRight {
-  right: 2px;
+  right: 12px;
   left: auto;
 }
 
