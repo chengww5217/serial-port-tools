@@ -708,6 +708,50 @@
   background: var(--surface);
 }
 
+/* 移动端分段按钮组：选项平铺、点选即生效，替代会叠出二级原生弹层的 select */
+.segmented {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+}
+
+.segment {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 8px 6px;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius) - 3px);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.segment:active {
+  transform: scale(0.98);
+}
+
+.segmentActive {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.segment:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.segment:disabled.segmentActive {
+  color: var(--text-muted);
+}
+
 .sheetFooter {
   flex: 0 0 auto;
   padding: 10px 16px 16px;

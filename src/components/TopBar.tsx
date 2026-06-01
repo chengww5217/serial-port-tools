@@ -155,11 +155,80 @@ export function TopBar({
   );
 }
 
+// 一个可选项有限的参数。桌面端渲染为原生 select；移动端渲染为内联
+// 分段按钮组，避免在底部 sheet 之上再叠一层原生下拉（弹窗套弹窗）。
+type FieldOption<V> = { value: V; label: string };
+
+function SelectField<V extends string | number>({
+  label,
+  value,
+  options,
+  disabled,
+  segmented,
+  onSelect,
+  s,
+}: {
+  label: string;
+  value: V;
+  options: FieldOption<V>[];
+  disabled: boolean;
+  segmented: boolean;
+  onSelect: (v: V) => void;
+  s: Styles;
+}) {
+  if (segmented) {
+    return (
+      <div className={s.field} role="group" aria-label={label}>
+        <span>{label}</span>
+        <div className={s.segmented}>
+          {options.map((opt) => {
+            const active = opt.value === value;
+            return (
+              <button
+                key={String(opt.value)}
+                type="button"
+                className={`${s.segment} ${active ? s.segmentActive : ''}`}
+                aria-pressed={active}
+                disabled={disabled}
+                onClick={() => onSelect(opt.value)}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <label className={s.field}>
+      <span>{label}</span>
+      <select
+        value={value}
+        disabled={disabled}
+        onChange={(e) => {
+          const raw = e.target.value;
+          const match = options.find((o) => String(o.value) === raw);
+          if (match) onSelect(match.value);
+        }}
+      >
+        {options.map((opt) => (
+          <option key={String(opt.value)} value={opt.value}>
+            {opt.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 function renderFields(
   config: SerialConfig,
   setConfig: (c: SerialConfig) => void,
   connected: boolean,
   s: Styles,
+  segmented = false,
 ) {
   return (
     <>
@@ -175,62 +244,57 @@ function renderFields(
           }
         />
       </label>
-      <label className={s.field}>
-        <span>数据位</span>
-        <select
-          value={config.dataBits}
-          disabled={connected}
-          onChange={(e) =>
-            setConfig({ ...config, dataBits: Number(e.target.value) as 7 | 8 })
-          }
-        >
-          <option value={8}>8</option>
-          <option value={7}>7</option>
-        </select>
-      </label>
-      <label className={s.field}>
-        <span>停止位</span>
-        <select
-          value={config.stopBits}
-          disabled={connected}
-          onChange={(e) =>
-            setConfig({ ...config, stopBits: Number(e.target.value) as 1 | 2 })
-          }
-        >
-          <option value={1}>1</option>
-          <option value={2}>2</option>
-        </select>
-      </label>
-      <label className={s.field}>
-        <span>校验位</span>
-        <select
-          value={config.parity}
-          disabled={connected}
-          onChange={(e) =>
-            setConfig({ ...config, parity: e.target.value as SerialConfig['parity'] })
-          }
-        >
-          <option value="none">None</option>
-          <option value="even">Even</option>
-          <option value="odd">Odd</option>
-        </select>
-      </label>
-      <label className={s.field}>
-        <span>流控</span>
-        <select
-          value={config.flowControl}
-          disabled={connected}
-          onChange={(e) =>
-            setConfig({
-              ...config,
-              flowControl: e.target.value as SerialConfig['flowControl'],
-            })
-          }
-        >
-          <option value="none">None</option>
-          <option value="hardware">Hardware</option>
-        </select>
-      </label>
+      <SelectField
+        label="数据位"
+        value={config.dataBits}
+        options={[
+          { value: 8, label: '8' },
+          { value: 7, label: '7' },
+        ]}
+        disabled={connected}
+        segmented={segmented}
+        onSelect={(v) => setConfig({ ...config, dataBits: v as 7 | 8 })}
+        s={s}
+      />
+      <SelectField
+        label="停止位"
+        value={config.stopBits}
+        options={[
+          { value: 1, label: '1' },
+          { value: 2, label: '2' },
+        ]}
+        disabled={connected}
+        segmented={segmented}
+        onSelect={(v) => setConfig({ ...config, stopBits: v as 1 | 2 })}
+        s={s}
+      />
+      <SelectField
+        label="校验位"
+        value={config.parity}
+        options={[
+          { value: 'none', label: 'None' },
+          { value: 'even', label: 'Even' },
+          { value: 'odd', label: 'Odd' },
+        ]}
+        disabled={connected}
+        segmented={segmented}
+        onSelect={(v) => setConfig({ ...config, parity: v as SerialConfig['parity'] })}
+        s={s}
+      />
+      <SelectField
+        label="流控"
+        value={config.flowControl}
+        options={[
+          { value: 'none', label: 'None' },
+          { value: 'hardware', label: 'Hardware' },
+        ]}
+        disabled={connected}
+        segmented={segmented}
+        onSelect={(v) =>
+          setConfig({ ...config, flowControl: v as SerialConfig['flowControl'] })
+        }
+        s={s}
+      />
     </>
   );
 }
@@ -401,7 +465,7 @@ function ConfigSheet({ open, onClose, config, setConfig, connected }: SheetProps
           </button>
         </div>
         <div className={styles.sheetBody}>
-          {renderFields(config, setConfig, connected, styles)}
+          {renderFields(config, setConfig, connected, styles, true)}
         </div>
         <div className={styles.sheetFooter}>
           <button
