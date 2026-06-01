@@ -177,10 +177,23 @@ function SelectField<V extends string | number>({
   s: Styles;
 }) {
   if (segmented) {
+    const activeIndex = Math.max(
+      0,
+      options.findIndex((o) => o.value === value),
+    );
     return (
       <div className={s.field} role="group" aria-label={label}>
         <span>{label}</span>
         <div className={s.segmented}>
+          {/* 选中态滑块：在选项间平移，提供切换动画 */}
+          <span
+            className={s.segmentThumb}
+            aria-hidden
+            style={{
+              width: `calc((100% - 8px) / ${options.length})`,
+              transform: `translateX(${activeIndex * 100}%)`,
+            }}
+          />
           {options.map((opt) => {
             const active = opt.value === value;
             return (

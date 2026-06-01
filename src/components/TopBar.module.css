@@ -710,46 +710,53 @@
 
 /* 移动端分段按钮组：选项平铺、点选即生效，替代会叠出二级原生弹层的 select */
 .segmented {
+  position: relative;
   display: flex;
-  gap: 4px;
-  padding: 3px;
+  padding: 4px;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--surface-soft);
 }
 
+/* 选中态滑块，在选项间平移；宽度与位移由内联 style 按选项数计算。
+   用 accent 描边 + 浅底的 outline 风格，与「完成」按钮的实色填充区分开 */
+.segmentThumb {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  bottom: 4px;
+  border-radius: calc(var(--radius-lg) - 2px);
+  background: var(--accent-weak);
+  border: 1.5px solid var(--accent);
+  transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
 .segment {
+  position: relative;
+  z-index: 1;
   flex: 1 1 0;
   min-width: 0;
+  -webkit-tap-highlight-color: transparent;
   padding: 8px 6px;
-  border: 1px solid transparent;
-  border-radius: calc(var(--radius) - 3px);
+  border: none;
   background: transparent;
   color: var(--text-muted);
   font-size: 14px;
   font-weight: 600;
   font-family: var(--font-mono);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
-}
-
-.segment:active {
-  transform: scale(0.98);
+  /* 与滑块平移同步，让文字变色跟着滑块走，避免点击瞬间抢拍 */
+  transition: color 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .segmentActive {
-  background: var(--surface);
   color: var(--accent);
-  box-shadow: var(--shadow-sm);
 }
 
 .segment:disabled {
   cursor: not-allowed;
   opacity: 0.6;
-}
-
-.segment:disabled.segmentActive {
-  color: var(--text-muted);
 }
 
 .sheetFooter {
