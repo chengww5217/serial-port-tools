@@ -226,7 +226,7 @@ export function LogPanel({
 
       <div
         ref={scrollRef}
-        className={`${styles.log} ${entries.length > 0 ? styles.logWithGrid : ''}`}
+        className={styles.log}
       >
         {entries.length === 0 ? (
           <div className={styles.empty}>
