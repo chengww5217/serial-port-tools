@@ -144,7 +144,12 @@
 .field input:disabled,
 .field select:disabled {
   background: var(--surface-soft);
-  color: var(--text-muted);
+  color: var(--text-faint);
+  /* 虚线弱描边 + 降透明度，明确传达「当前不可编辑」 */
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--border) 55%, transparent);
+  opacity: 0.7;
+  box-shadow: none;
   cursor: not-allowed;
 }
 
@@ -756,7 +761,24 @@
 
 .segment:disabled {
   cursor: not-allowed;
-  opacity: 0.6;
+}
+
+/* 整组不可编辑时：容器变灰、虚线描边，选中滑块去 accent 高亮，
+   与可点选态明显区分 */
+.segmented:has(.segment:disabled) {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--border) 55%, transparent);
+  background: var(--surface-soft);
+  opacity: 0.7;
+}
+
+.segmented:has(.segment:disabled) .segmentThumb {
+  background: color-mix(in srgb, var(--text-faint) 14%, transparent);
+  border-color: color-mix(in srgb, var(--text-faint) 45%, transparent);
+}
+
+.segmented:has(.segment:disabled) .segmentActive {
+  color: var(--text-faint);
 }
 
 .sheetFooter {
