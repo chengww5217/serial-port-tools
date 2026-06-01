@@ -1,6 +1,5 @@
 .topbar {
-  display: grid;
-  grid-template-columns: minmax(190px, max-content) minmax(320px, 1fr) auto;
+  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px 14px;
@@ -110,20 +109,6 @@
   text-underline-offset: 2px;
 }
 
-.config {
-  display: flex;
-  align-items: center;
-  gap: 7px 10px;
-  flex-wrap: wrap;
-  justify-content: center;
-  width: 100%;
-  min-width: 0;
-  padding: 6px 8px;
-  background: color-mix(in srgb, var(--surface-soft) 82%, transparent);
-  border: 1px solid color-mix(in srgb, var(--border) 82%, transparent);
-  border-radius: 14px;
-}
-
 .field {
   display: flex;
   align-items: center;
@@ -174,27 +159,64 @@
   align-items: center;
 }
 
-.configChip {
+/* 连接组：参数 chip 与连接按钮并排，视觉上属于同一控制单元 */
+.connectGroup {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+}
+
+.configControl {
+  position: relative;
+  display: inline-flex;
+}
+
+/* 参数摘要 chip：齿轮 + 摘要 + chevron，点击弹出浮层/抽屉 */
+.configChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   background: var(--surface-soft);
-  color: var(--text);
+  color: var(--text-muted);
   border: 1px solid var(--border);
   border-radius: 999px;
   padding: 6px 12px;
-  font-size: 13px;
-  font-family: var(--font-mono);
+  font-size: 12.5px;
   letter-spacing: 0;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
-  justify-self: center;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, color 0.15s;
 }
 
 .configChip:hover {
   border-color: var(--border-strong);
   background: var(--surface);
+  color: var(--text);
   box-shadow: var(--shadow-sm);
+}
+
+.configChipOpen {
+  border-color: var(--accent);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 0 0 3px var(--accent-weak);
+}
+
+.configChipIcon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-faint);
+  transition: color 0.15s;
+}
+
+.configChip:hover .configChipIcon,
+.configChipOpen .configChipIcon {
+  color: var(--accent);
+}
+
+.configChipText {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .chevDown {
@@ -203,21 +225,73 @@
   color: var(--text-faint);
 }
 
-.btnGhost {
-  background: transparent;
-  color: var(--text-muted);
+/* ---------- Desktop config popover ---------- */
+.popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  width: 248px;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 6px 10px;
-  font-size: 13px;
-  cursor: pointer;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  border-radius: 14px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: popoverIn 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: top right;
 }
 
-.btnGhost:hover {
-  border-color: var(--border-strong);
+@keyframes popoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.popoverHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px 8px;
+}
+
+.popoverTitle {
+  font-size: 13px;
+  font-weight: 600;
   color: var(--text);
-  background: var(--surface-soft);
+}
+
+.popoverHint {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.popoverBody {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 14px 14px;
+}
+
+.popoverBody .field {
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.popoverBody .field > span {
+  color: var(--text-muted);
+}
+
+.popoverBody .field input,
+.popoverBody .field select {
+  width: 110px;
 }
 
 /* 统一的连接控件：未连接 = 明显 CTA；连接中 = 忙碌；已连接 = 状态 + 内联断开 */
@@ -366,40 +440,8 @@
   transform: translateY(1px);
 }
 
-@media (max-width: 900px) and (min-width: 721px) {
-  .topbar {
-    grid-template-columns: minmax(0, 1fr) auto;
-    padding: 9px 16px 10px;
-  }
-
-  .brand {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .actions {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: end;
-  }
-
-  .config,
-  .configChip {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-self: stretch;
-  }
-
-  .config {
-    justify-content: flex-start;
-  }
-
-  .configChip {
-    justify-content: center;
-  }
-}
-
 /* ---------- Mobile (≤720px) ---------- */
+/* 两行布局：第 1 行品牌 + 主题；第 2 行参数 chip(拉伸) + 连接按钮 */
 .topbarMobile {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -440,40 +482,46 @@
   display: none;
 }
 
+/* 拆开 actions，让主题落在第 1 行、连接组落在第 2 行 */
 .topbarMobile .actions {
   display: contents;
 }
 
 .topbarMobile .themeSlot {
   grid-column: 2;
-  grid-row: 2;
+  grid-row: 1;
   justify-self: end;
+}
+
+.topbarMobile .connectGroup {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  gap: 8px;
+}
+
+.topbarMobile .configControl {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .topbarMobile .configChip {
-  grid-column: 1;
-  grid-row: 2;
-  justify-self: stretch;
+  width: 100%;
   justify-content: center;
-  min-height: 32px;
-  padding: 5px 10px;
-  font-size: 12.5px;
-  overflow: hidden;
+  min-height: 34px;
+  padding: 5px 12px;
 }
 
-.topbarMobile .configChip span:first-child {
+.topbarMobile .configChipText {
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .topbarMobile .connect {
-  grid-column: 2;
-  grid-row: 1;
-  justify-self: end;
+  flex: 0 0 auto;
   padding: 7px 12px;
   font-size: 12.5px;
-  min-height: 36px;
+  min-height: 34px;
 }
 
 .topbarMobile .connectOff {

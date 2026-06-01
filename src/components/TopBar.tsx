@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { SerialConfig, SerialStatus } from '../hooks/useSerial';
 import type { AppMode } from '../utils/route';
 import { Chevron } from './Chevron';
-import { LoaderIcon, MenuIcon, PlugIcon, XIcon } from './Icons';
+import { CogIcon, LoaderIcon, MenuIcon, PlugIcon, XIcon } from './Icons';
 import { Logo } from './Logo';
 import { ThemeToggle, type Theme } from './ThemeToggle';
 import styles from './TopBar.module.css';
@@ -42,11 +42,7 @@ export function TopBar({
 }: Props) {
   const isPlayground = mode === 'mock';
   const connected = status === 'connected';
-  // 移动端默认收起配置，避免占据宝贵的纵向空间；用户点击 chip 时仍可展开
-  const [expanded, setExpanded] = useState(!connected && !mobile);
-  const showConfig = mobile ? expanded : expanded || !connected;
-
-  const configSummary = `${config.baudRate} · ${config.dataBits}${config.parity[0].toUpperCase()}${config.stopBits} · ${config.flowControl === 'none' ? 'N' : 'H'}`;
+  const [configOpen, setConfigOpen] = useState(false);
 
   return (
     <header className={`${styles.topbar} ${mobile ? styles.topbarMobile : ''}`}>
@@ -101,84 +97,59 @@ export function TopBar({
         </div>
       </div>
 
-      {/* 桌面端：在顶栏直接展开/收起；移动端：顶栏永远是 chip，详细配置走 BottomSheet */}
-      {!mobile && showConfig ? (
-        <div className={styles.config}>
-          {renderFields(config, setConfig, connected, styles)}
-          {connected && (
-            <button
-              className={styles.btnGhost}
-              onClick={() => setExpanded(false)}
-              title="收起配置"
-            >
-              收起
-            </button>
-          )}
-        </div>
-      ) : (
-        <button
-          className={styles.configChip}
-          onClick={() => setExpanded(true)}
-          title="展开配置"
-        >
-          <span>{configSummary}</span>
-          <span className={styles.chevDown}>
-            <Chevron dir="down" size={11} />
-          </span>
-        </button>
-      )}
-
-      {mobile && (
-        <ConfigSheet
-          open={expanded}
-          onClose={() => setExpanded(false)}
-          config={config}
-          setConfig={setConfig}
-          connected={connected}
-        />
-      )}
-
       <div className={styles.actions}>
         <div className={styles.themeSlot}>
           <ThemeToggle theme={theme} onChange={onThemeChange} />
         </div>
 
-        {status === 'connected' ? (
-          <button
-            className={`${styles.connect} ${styles.connectOn}`}
-            onClick={onDisconnect}
-            title="点击断开连接"
-          >
-            <span className={styles.pulseDot} />
-            <span className={styles.connectLabel}>{portInfo || '已连接'}</span>
-            <span className={styles.disconnectIcon}>
-              <XIcon size={12} strokeWidth={2} />
-            </span>
-          </button>
-        ) : status === 'connecting' ? (
-          <button className={`${styles.connect} ${styles.connectBusy}`} disabled>
-            <LoaderIcon size={14} />
-            <span className={styles.connectLabel}>连接中…</span>
-          </button>
-        ) : (
-          <button
-            className={`${styles.connect} ${styles.connectOff}`}
-            onClick={onConnect}
-            disabled={!isSupported}
-            title={
-              isPlayground
-                ? '点击开始体验（mock 模组）'
-                : isSupported
-                  ? '点击选择串口并连接'
-                  : '当前浏览器不支持 Web Serial API'
-            }
-          >
-            <PlugIcon size={14} />
-            <span className={styles.connectLabel}>
-              {isPlayground ? '开始体验' : '连接串口'}
-            </span>
-          </button>
-        )}
+        {/* 连接组：参数配置 chip 与连接按钮拼成一个整体，配置详情走浮层/抽屉 */}
+        <div className={styles.connectGroup}>
+          <ConfigControl
+            config={config}
+            setConfig={setConfig}
+            connected={connected}
+            open={configOpen}
+            setOpen={setConfigOpen}
+            mobile={mobile}
+          />
+
+          {status === 'connected' ? (
+            <button
+              className={`${styles.connect} ${styles.connectOn}`}
+              onClick={onDisconnect}
+              title="点击断开连接"
+            >
+              <span className={styles.pulseDot} />
+              <span className={styles.connectLabel}>{portInfo || '已连接'}</span>
+              <span className={styles.disconnectIcon}>
+                <XIcon size={12} strokeWidth={2} />
+              </span>
+            </button>
+          ) : status === 'connecting' ? (
+            <button className={`${styles.connect} ${styles.connectBusy}`} disabled>
+              <LoaderIcon size={14} />
+              <span className={styles.connectLabel}>连接中…</span>
+            </button>
+          ) : (
+            <button
+              className={`${styles.connect} ${styles.connectOff}`}
+              onClick={onConnect}
+              disabled={!isSupported}
+              title={
+                isPlayground
+                  ? '点击开始体验（mock 模组）'
+                  : isSupported
+                    ? '点击选择串口并连接'
+                    : '当前浏览器不支持 Web Serial API'
+              }
+            >
+              <PlugIcon size={14} />
+              <span className={styles.connectLabel}>
+                {isPlayground ? '开始体验' : '连接串口'}
+              </span>
+            </button>
+          )}
+        </div>
       </div>
     </header>
   );
@@ -261,6 +232,114 @@ function renderFields(
         </select>
       </label>
     </>
+  );
+}
+
+type ConfigControlProps = {
+  config: SerialConfig;
+  setConfig: (c: SerialConfig) => void;
+  connected: boolean;
+  open: boolean;
+  setOpen: (v: boolean) => void;
+  mobile: boolean;
+};
+
+// 紧凑参数入口：顶栏只显示一个摘要 chip，详细配置在桌面端走 popover、
+// 移动端走底部 sheet，不再占据视野中心。
+function ConfigControl({
+  config,
+  setConfig,
+  connected,
+  open,
+  setOpen,
+  mobile,
+}: ConfigControlProps) {
+  const summary = `${config.baudRate} · ${config.dataBits}${config.parity[0].toUpperCase()}${config.stopBits} · ${config.flowControl === 'none' ? 'N' : 'H'}`;
+
+  return (
+    <div className={styles.configControl}>
+      <button
+        type="button"
+        className={`${styles.configChip} ${open ? styles.configChipOpen : ''}`}
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        title={connected ? '查看串口参数（断开后可修改）' : '设置串口参数'}
+      >
+        <span className={styles.configChipIcon} aria-hidden>
+          <CogIcon size={14} />
+        </span>
+        <span className={styles.configChipText}>{summary}</span>
+        <span className={styles.chevDown} aria-hidden>
+          <Chevron dir={open ? 'up' : 'down'} size={11} />
+        </span>
+      </button>
+
+      {!mobile && open && (
+        <ConfigPopover
+          onClose={() => setOpen(false)}
+          config={config}
+          setConfig={setConfig}
+          connected={connected}
+        />
+      )}
+
+      {mobile && (
+        <ConfigSheet
+          open={open}
+          onClose={() => setOpen(false)}
+          config={config}
+          setConfig={setConfig}
+          connected={connected}
+        />
+      )}
+    </div>
+  );
+}
+
+type PopoverProps = {
+  onClose: () => void;
+  config: SerialConfig;
+  setConfig: (c: SerialConfig) => void;
+  connected: boolean;
+};
+
+// 桌面端参数浮层：从 chip 下方展开，点击外部或按 Esc 关闭。
+function ConfigPopover({ onClose, config, setConfig, connected }: PopoverProps) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onPointer = (e: MouseEvent) => {
+      const el = ref.current;
+      // 点击 chip 自身由按钮的 toggle 处理，这里只处理浮层外的点击
+      if (el && !el.parentElement?.contains(e.target as Node)) onClose();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('mousedown', onPointer);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onPointer);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [onClose]);
+
+  return (
+    <div
+      ref={ref}
+      className={styles.popover}
+      role="dialog"
+      aria-label="串口配置"
+    >
+      <div className={styles.popoverHeader}>
+        <span className={styles.popoverTitle}>串口参数</span>
+        {connected && <span className={styles.popoverHint}>已连接，断开后可改</span>}
+      </div>
+      <div className={styles.popoverBody}>
+        {renderFields(config, setConfig, connected, styles)}
+      </div>
+    </div>
   );
 }
 
