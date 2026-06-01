@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { detectSerialSupport } from '../utils/serialSupport';
 
 export type SerialConfig = {
   baudRate: number;
@@ -29,7 +30,9 @@ export function useSerial(onLine: OnLineHandler, onError?: OnErrorHandler) {
     onErrorRef.current = onError;
   }, [onError]);
 
-  const isSupported = typeof navigator !== 'undefined' && 'serial' in navigator;
+  // 在渲染期固定一次：支持性在页面生命周期内不会变，避免每次 render 重复探测。
+  const [support] = useState(detectSerialSupport);
+  const isSupported = support.supported;
 
   const readLoop = useCallback(async () => {
     const port = portRef.current;
@@ -98,7 +101,7 @@ export function useSerial(onLine: OnLineHandler, onError?: OnErrorHandler) {
   const connect = useCallback(
     async (config: SerialConfig) => {
       if (!isSupported) {
-        throw new Error('当前浏览器不支持 Web Serial API，请使用 Chrome/Edge 等 Chromium 浏览器');
+        throw new Error(support.message);
       }
       setStatus('connecting');
       try {
@@ -129,7 +132,7 @@ export function useSerial(onLine: OnLineHandler, onError?: OnErrorHandler) {
         throw e;
       }
     },
-    [isSupported, readLoop],
+    [isSupported, support.message, readLoop],
   );
 
   const disconnect = useCallback(async () => {
@@ -180,6 +183,7 @@ export function useSerial(onLine: OnLineHandler, onError?: OnErrorHandler) {
     status,
     portInfo,
     isSupported,
+    support,
     connect,
     disconnect,
     write,

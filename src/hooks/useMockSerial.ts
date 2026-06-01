@@ -59,6 +59,7 @@ export function useMockSerial(onLine: OnLineHandler, onError?: OnErrorHandler) {
   }, [onError]);
 
   const isSupported = true;
+  const support = { supported: true, reason: 'supported', message: '' } as const;
 
   const schedule = useCallback((line: string, delay: number) => {
     const id = window.setTimeout(() => {
@@ -282,6 +283,7 @@ export function useMockSerial(onLine: OnLineHandler, onError?: OnErrorHandler) {
     status,
     portInfo,
     isSupported,
+    support,
     connect,
     disconnect,
     write,

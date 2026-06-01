@@ -124,7 +124,7 @@ export default function App() {
   // 各自的 useEffect / ref 在另一模式下都是空闲的，没有副作用。
   const realApi = useSerial(onLine, onSerialError);
   const mockApi = useMockSerial(onLine, onSerialError);
-  const { status, portInfo, isSupported, connect, disconnect, writeText } =
+  const { status, portInfo, isSupported, support, connect, disconnect, writeText } =
     mode === 'mock' ? mockApi : realApi;
 
   // hash 路由切换：两端 hook 始终常驻，直接用 setMode 切换显示哪边即可，
@@ -388,6 +388,7 @@ export default function App() {
         status={status}
         portInfo={portInfo}
         isSupported={isSupported}
+        unsupportedHint={support.message}
         onConnect={handleConnect}
         onDisconnect={handleDisconnect}
         theme={theme}
@@ -422,9 +423,7 @@ export default function App() {
       )}
 
       {mode === 'real' && !isSupported && (
-        <div className={styles.warn}>
-          当前浏览器不支持 Web Serial API，请使用 Chrome / Edge / Opera 等 Chromium 内核浏览器
-        </div>
+        <div className={styles.warn}>{support.message}</div>
       )}
 
       <div className={styles.layout}>

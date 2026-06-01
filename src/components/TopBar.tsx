@@ -15,6 +15,7 @@ type Props = {
   status: SerialStatus;
   portInfo: string;
   isSupported: boolean;
+  unsupportedHint?: string;
   onConnect: () => void;
   onDisconnect: () => void;
   theme: Theme;
@@ -31,6 +32,7 @@ export function TopBar({
   status,
   portInfo,
   isSupported,
+  unsupportedHint,
   onConnect,
   onDisconnect,
   theme,
@@ -140,7 +142,7 @@ export function TopBar({
                   ? '点击开始体验（mock 模组）'
                   : isSupported
                     ? '点击选择串口并连接'
-                    : '当前浏览器不支持 Web Serial API'
+                    : unsupportedHint || '当前浏览器不支持 Web Serial API'
               }
             >
               <PlugIcon size={14} />
