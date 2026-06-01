@@ -183,6 +183,8 @@ body {
 #root {
   width: 100%;
   min-height: 100vh;
+  /* 与 .app 保持一致：移动端用真实可视高度，避免 100vh 撑出地址栏区域 */
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
