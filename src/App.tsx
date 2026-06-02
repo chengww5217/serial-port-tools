@@ -127,15 +127,15 @@ export default function App() {
   const { status, portInfo, isSupported, support, connect, disconnect, writeText } =
     mode === 'mock' ? mockApi : realApi;
 
-  // hash 路由切换：两端 hook 始终常驻，直接用 setMode 切换显示哪边即可，
+  // path 路由切换：两端 hook 始终常驻，直接用 setMode 切换显示哪边即可，
   // 避免整页 reload 带来的白屏闪烁。切换时把旧模式的连接断掉、清空日志，
   // 等价于过去 reload 后的"干净起点"。
   const realDisconnect = realApi.disconnect;
   const mockDisconnect = mockApi.disconnect;
   useEffect(() => {
-    const onHashChange = () => setMode(detectMode());
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    const onPopState = () => setMode(detectMode());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   const prevModeRef = useRef(mode);

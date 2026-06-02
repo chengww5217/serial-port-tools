@@ -31,7 +31,7 @@
 | 参数模板 | 为指令提供参数输入、枚举选择、语法提示、示例说明、预览与一键发送 |
 | 日志分析 | 区分 TX / RX / info / error，支持时间戳、HEX、控制字符、翻译、自动滚动与日志导出 |
 | 自动轮询 | 可配置轮询指令与间隔，默认用于 `get_down` 下行指令轮询 |
-| Playground | `#/playground` mock 模式无需真实模组，可演示连接、收发、下行指令与状态变化 |
+| Playground | `/playground` mock 模式无需真实模组，可演示连接、收发、下行指令与状态变化 |
 | 响应式界面 | 支持桌面侧栏、移动端抽屉、浅色 / 深色 / 跟随系统主题 |
 
 ## 快速开始
@@ -76,7 +76,7 @@ npm run dev
 
 ### Playground 模式
 
-访问 `#/playground` 或点击顶部「试用 Playground」进入 mock 模式。
+访问 `/playground` 或点击顶部「试用 Playground」进入 mock 模式。
 
 Playground 内置一台模拟模组，支持 `model`、`mcu_version`、`ble_config`、`echo`、`set_log_level`、`reboot`、`restore`、`reset_wifi`、`factory`、`net`、`mac`、`version`、`time`、`get_down` 等指令，并会周期性生成 `set_properties`、`get_properties`、`action`、`MIIO_net_change` 等下行指令，适合无硬件时演示完整链路。
 
@@ -145,9 +145,9 @@ pnpm build
 | 路径 | 模式 |
 | --- | --- |
 | `/` | 真实串口模式 |
-| `/#/playground` | mock 演示模式 |
+| `/playground` | mock 演示模式 |
 
-由于使用 hash 路由，静态托管环境不需要额外配置 SPA fallback。
+使用 path 路由，依赖 Cloudflare Workers 的 SPA fallback（`not_found_handling = "single-page-application"`）：未命中静态资源的路径回退到 `index.html`，刷新 `/playground` 不会 404。
 
 ## 本地持久化
 
@@ -178,7 +178,7 @@ src/
     usePersistedState.ts   localStorage 状态封装
     useIsMobile.ts         移动端布局判断
   utils/
-    route.ts               hash 路由：real / playground
+    route.ts               path 路由：real / playground
     translate.ts           日志翻译规则
   types/
     web-serial.d.ts        Web Serial API TypeScript 类型补充
@@ -223,4 +223,4 @@ public/
 
 ### 没有真实模组怎么演示
 
-进入 `/#/playground`，点击「开始体验」，即可使用 mock 模组演示常用指令、下行轮询、网络状态变化与日志翻译。
+进入 `/playground`，点击「开始体验」，即可使用 mock 模组演示常用指令、下行轮询、网络状态变化与日志翻译。
