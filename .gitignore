@@ -28,3 +28,7 @@ dist-ssr
 
 # Playwright CLI snapshot / console cache (used during local UI verification)
 .playwright-cli/
+
+# Wrangler / Cloudflare
+.wrangler/
+.dev.vars
